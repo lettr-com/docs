@@ -145,6 +145,8 @@ Response:
 }
 ```
 
+If Lettr can't look up a record in time, verification doesn't mark it as missing. The record keeps its last known status, and the result says so with a message such as *Could not look up _dmarc.example.com in time. This is usually temporary, so try again in a minute.* In the API response the message is in `dns.dmarc_error` or `dns.spf_error`. Run verification again a minute later.
+
 <Tip>
   If verification keeps failing, [Adamko](/learn/ai-assistant/troubleshooting-and-diagnostics#domain-verification-problems) can diagnose it for you: ask *"why isn't my domain verifying?"* and he runs live DNS lookups, compares each record against what Lettr expects, and tells you exactly which record is wrong and how to fix it.
 </Tip>
@@ -173,7 +175,7 @@ Sending domains also have an approval status that determines whether you can sen
 
 | Status | Label | Can Send? |
 |--------|-------|-----------|
-| `approved` | Approved | Yes |
+| `approved` | Approved | Yes, once its DNS records are verified |
 | `pending` | Pending Review | No |
 | `blocked` | Blocked | No |
 
@@ -210,6 +212,14 @@ curl https://app.lettr.com/api/domains/example.com \
   }
 }
 ```
+
+`can_send` reports whether the domain can send right now. It is `true` only when all of these hold:
+
+- The domain is **Approved**
+- `dkim_status` and `dmarc_status` are `valid`
+- `spf_status` is `valid` for a root domain such as `example.com`, or `cname_status` is `valid` for a subdomain such as `mail.example.com`
+
+An approved domain whose DNS records aren't verified yet returns `can_send: false`. The [MCP server](/learn/mcp/introduction) uses the same rule and lists such a domain as *Approved, DNS not verified (cannot send yet)*.
 
 ## Sending Emails from Your Domain
 
@@ -317,15 +327,17 @@ curl https://app.lettr.com/api/domains \
       "domain": "notifications.example.com",
       "status": "approved",
       "status_label": "Approved",
-      "can_send": true,
-      "cname_status": "valid",
-      "dkim_status": "valid",
+      "can_send": false,
+      "cname_status": "unverified",
+      "dkim_status": "unverified",
       "created_at": "2024-01-15T11:00:00Z",
       "updated_at": "2024-01-15T11:05:00Z"
     }
   ]
 }
 ```
+
+The second domain is approved but its DNS records aren't verified yet, so `can_send` is `false`. The list doesn't include `dmarc_status` or `spf_status`; fetch a single domain to see them. See [Check Domain Status](#check-domain-status) for the full `can_send` rule.
 
 ## Delete a Sending Domain
 
@@ -374,6 +386,10 @@ curl -X DELETE https://app.lettr.com/api/domains/example.com \
     - Some DNS providers don't allow CNAME on root domains - contact support for alternatives
   </Accordion>
 
+  <Accordion title="Verification could not look up a record">
+    A message such as *Could not look up _dmarc.example.com in time* means Lettr's DNS lookup didn't get an answer quickly enough, so it couldn't check that record. It doesn't mean the record is missing, and the record keeps the status it had before. This is usually a temporary DNS problem. Wait a minute and verify again.
+  </Accordion>
+
   <Accordion title="Domain stuck in pending status">
     - New domains undergo automatic approval review
     - Domains less than 30 days old may require manual review
@@ -382,6 +398,7 @@ curl -X DELETE https://app.lettr.com/api/domains/example.com \
 
   <Accordion title="Cannot send from verified domain">
     - Check that domain status is `approved`, not just verified
+    - Fetch the domain and check `can_send`. If it's `false` on an approved domain, one of DKIM, DMARC, or SPF (root domain) / CNAME (subdomain) isn't `valid` yet
     - Verify your API key has permission to send emails
     - Ensure you're using the exact domain that was verified
   </Accordion>

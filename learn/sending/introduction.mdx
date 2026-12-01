@@ -60,6 +60,7 @@ curl -X POST https://app.lettr.com/api/emails \
 | `substitution_data` | object | No | Variables for template substitution |
 | `template_slug` | string | No | Template slug to use for email content |
 | `template_version` | integer | No | Specific template version to use |
+| `enforce_required_merge_tags` | boolean | No | With `template_slug`, reject the send with a `422` when a required merge tag is missing instead of sending it with a warning. See [Required Merge Tags](/learn/templates/introduction#required-merge-tags). |
 | `project_id` | integer | No | Project to associate with this email |
 
 *At least one of `html`, `text`, or `template_slug` is required.
@@ -78,6 +79,8 @@ curl -X POST https://app.lettr.com/api/emails \
 ```
 
 The `request_id` uniquely identifies this send request. Store it to track delivery status, correlate with [webhook events](/learn/webhooks/introduction), and debug issues. See [Idempotency](/learn/sending/idempotency) for patterns to prevent duplicate sends.
+
+A template send that leaves out a required merge tag is still accepted, and the response adds a `warnings` array listing the missing tags. See [Required Merge Tags](/learn/templates/introduction#required-merge-tags).
 
 ## Transactional vs. Marketing Emails
 
@@ -196,6 +199,8 @@ await lettr.emails.send({
 <Tip>
   When using `template_slug`, the `subject` field is optional. If you omit it, Lettr uses the subject stored on the template (or the template name if no subject has been set). If you provide a `subject`, it overrides the template's subject — useful for A/B testing or dynamic subject lines.
 </Tip>
+
+If `substitution_data` leaves out a merge tag the template marks as required, the email is still sent but the response includes a warning. Add `enforce_required_merge_tags: true` to reject such sends instead. See [Required Merge Tags](/learn/templates/introduction#required-merge-tags).
 
 See [Templates](/learn/templates/introduction) for creating and managing email templates with the visual editor.
 

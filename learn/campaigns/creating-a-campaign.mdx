@@ -39,7 +39,11 @@ You can also duplicate multiple campaigns at once from the bulk action bar on th
 
 ## The Four-Step Builder
 
-Once you've created a campaign, you land in the builder. It's organized as four steps you can move through in order, but you're free to jump back and forth — Lettr saves your progress automatically as you edit.
+Once you've created a campaign, you land in the builder. It's organized as four steps: **Compose**, **Audience**, **Schedule**, and **Review & Send**. Lettr saves your progress automatically as you edit.
+
+On a brand-new campaign, **Continue** takes you through the steps one at a time, and any step you've already visited can be reopened. A draft that already has content opens with every step available.
+
+A step's warnings, such as *Subject line is required.*, appear only after you've moved past that step, so a new campaign opens without them. The step's marker in the progress bar turns amber while something is still missing.
 
 ### Step 1 — Compose
 
@@ -69,18 +73,22 @@ See [Audience Selection](/learn/campaigns/audience-selection) for how multiple s
 
 Decide when the campaign goes out:
 
-- **Send now** — the campaign begins delivering as soon as you confirm
-- **Schedule** — pick a future date and time. Until that moment, the campaign is in `Scheduled` status and you can unschedule it back to Draft at any point
+- **Send immediately** — the campaign begins delivering as soon as you confirm
+- **Schedule for later** — pick a future date and time. Until that moment, the campaign is in `Scheduled` status and you can unschedule it back to Draft at any point
 
 See [Sending & Scheduling](/learn/campaigns/sending-and-scheduling) for timezone behavior and the full schedule mechanics.
 
-### Step 4 — Review
+### Step 4 — Review & Send
 
-The Review step shows a summary of everything you've set up: subject, sender, audience size, schedule, and a preview of the email. From here you can:
+The Review & Send step shows a summary of everything you've set up: subject, sender, audience size, schedule, and a preview of the email. From here you can:
 
 - **Send a test email** to yourself or a colleague to check rendering and merge tags
 - **Go back** to any prior step to make adjustments
-- **Send** (or **Schedule**) to commit the campaign
+- **Send campaign** to commit it, either right away or at the time you picked in the Schedule step
+
+If anything is still missing, the step lists every issue, each linked to the step where you fix it, and **Send campaign** stays disabled until the list is empty. If your team has no verified sending domain yet, the list says *Add and verify a sending domain before sending.* with a **Go to Domains** link. See [Sending Domains](/learn/domains/sending-domains) to set one up.
+
+Lettr checks the campaign again at send time. A refused send, for example because the sender's domain isn't fully verified or the audience has no subscribed contacts, leaves the campaign in Draft, and the reason appears as a notification.
 
 <Tip>
   Always send a test email before launching. Even when you've used a template you trust, a typo in the subject or a broken merge tag in the body is much easier to catch from your own inbox than from your support queue afterwards.
@@ -105,7 +113,7 @@ Test emails are a good way to:
 - Run the campaign past stakeholders for approval before launch
 
 <Note>
-  If your campaign HTML doesn't include `{{unsubscribe_link}}`, the Review step shows a warning above the **Send test email** button. Lettr appends a default unsubscribe footer to both the test and the real send so your campaign stays compliant. See [The Unsubscribe Link](/learn/campaigns/content-and-design#the-unsubscribe-link) for how to customize it, and [The Web-version Link](/learn/campaigns/content-and-design#the-web-version-link) for the optional in-browser version.
+  If your campaign HTML doesn't include `{{unsubscribe_link}}`, the Review & Send step shows a warning above the **Send test email** button. Lettr appends a default unsubscribe footer to both the test and the real send so your campaign stays compliant. See [The Unsubscribe Link](/learn/campaigns/content-and-design#the-unsubscribe-link) for how to customize it, and [The Web-version Link](/learn/campaigns/content-and-design#the-web-version-link) for the optional in-browser version.
 </Note>
 
 ## Next Steps

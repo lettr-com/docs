@@ -104,7 +104,7 @@ Each domain has an approval status that determines whether you can send emails:
 | `approved` | Domain approved for sending |
 | `blocked` | Domain blocked from sending |
 
-DNS records are verified separately with their own status values (`valid`, `unverified`, `invalid`, `missing`, `not_applicable`).
+DNS records are verified separately with their own status values (`valid`, `unverified`, `invalid`, `missing`, `not_applicable`). A domain can send only when it is approved and its records are verified, and the API's `can_send` field reports exactly that. See [Check Domain Status](/learn/domains/sending-domains#check-domain-status) for the full rule.
 
 <Note>
   Verified domains stay monitored: a daily [DNS health check](/learn/settings/alerts#domain-dns-health-alerts) watches every verified domain and warns you — in-app, and optionally by email or webhook — if a DNS record later stops resolving. Monitoring is informational only; it never blocks your sending.

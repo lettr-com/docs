@@ -17,7 +17,7 @@ A topic has a name, an optional description, a default subscription, and a visib
 | Setting | Description |
 |-|-|
 | **Default subscription** | `opt_in` means newly added contacts are automatically subscribed to this topic. `opt_out` means new contacts start unsubscribed and have to actively choose it. |
-| **Visibility** | `public` topics are intended to appear in preference centers contacts can see. `private` topics are internal to your team and not surfaced to recipients. |
+| **Visibility** | `public` topics appear on the [email preferences page](/learn/audience/email-preferences) that contacts can see. `private` topics are internal to your team and not surfaced to recipients. |
 
 A contact can be subscribed to any number of topics at once. Topic memberships are tracked separately from list memberships and from the contact's overall `subscribed` / `unsubscribed` status.
 
@@ -60,7 +60,7 @@ The default behavior applies to every contact creation path — manual entry, CS
 
 ## Public vs. Private Topics
 
-A topic's visibility controls whether recipients can see and control the topic on the [email preferences page](/learn/audience/email-preferences) that every unsubscribe link opens. Public topics appear there as checkboxes; private topics are internal-only and never surfaced to recipients (a private topic a contact already holds is the one exception, so they can opt out of it).
+A topic's visibility controls whether recipients can see and control the topic on the [email preferences page](/learn/audience/email-preferences) that every unsubscribe link opens. Public topics appear there as switches; private topics are internal-only and never surfaced to recipients (a private topic a contact already holds is the one exception, so they can opt out of it).
 
 Visibility doesn't change what the topic does in Lettr — it only signals intent. Use private topics as a lightweight tagging system for internal organization (for example "Beta Tester" or "Enterprise Lead") that you don't want recipients to see or control. Use public topics for the choices you genuinely want recipients to make for themselves.
 

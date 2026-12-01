@@ -1279,6 +1279,13 @@
                     },
                     "data": {
                       "$ref": "#/components/schemas/ScheduledEmailResponse"
+                    },
+                    "warnings": {
+                      "type": "array",
+                      "description": "Non-fatal problems with the scheduled email. Omitted when there are none.",
+                      "items": {
+                        "$ref": "#/components/schemas/SendEmailWarning"
+                      }
                     }
                   }
                 },
@@ -1892,7 +1899,7 @@
                   "data": {
                     "domains": [
                       {
-                        "domain": "example.com",
+                        "domain": "mail.example.com",
                         "status": "approved",
                         "status_label": "Approved",
                         "can_send": true,
@@ -1900,6 +1907,16 @@
                         "dkim_status": "valid",
                         "created_at": "2024-01-15T10:30:00+00:00",
                         "updated_at": "2024-01-16T14:45:00+00:00"
+                      },
+                      {
+                        "domain": "mail.example.org",
+                        "status": "approved",
+                        "status_label": "Approved",
+                        "can_send": false,
+                        "cname_status": "invalid",
+                        "dkim_status": "invalid",
+                        "created_at": "2024-01-17T08:00:00+00:00",
+                        "updated_at": "2024-01-17T08:05:00+00:00"
                       },
                       {
                         "domain": "pending.example.com",
@@ -7629,7 +7646,7 @@
           "from": {
             "type": "string",
             "format": "email",
-            "maxLength": 255,
+            "maxLength": 254,
             "description": "Sender email address",
             "example": "sender@example.com"
           },
@@ -7659,7 +7676,7 @@
             "items": {
               "type": "string",
               "format": "email",
-              "maxLength": 255
+              "maxLength": 254
             },
             "example": [
               "recipient@example.com"
@@ -7671,7 +7688,7 @@
             "items": {
               "type": "string",
               "format": "email",
-              "maxLength": 255
+              "maxLength": 254
             },
             "example": [
               "cc@example.com"
@@ -7683,7 +7700,7 @@
             "items": {
               "type": "string",
               "format": "email",
-              "maxLength": 255
+              "maxLength": 254
             },
             "example": [
               "bcc@example.com"
@@ -7695,7 +7712,7 @@
               "null"
             ],
             "format": "email",
-            "maxLength": 255,
+            "maxLength": 254,
             "description": "Reply-To email address",
             "example": "reply@example.com"
           },
@@ -7756,6 +7773,12 @@
             "minimum": 1,
             "description": "Specific template version to use. If not provided, the active version will be used.",
             "example": 1
+          },
+          "enforce_required_merge_tags": {
+            "type": "boolean",
+            "default": false,
+            "description": "Only applies with template_slug. When true, the request is rejected with a 422 validation error if a merge tag the template marks as required is missing from substitution_data, null or a blank string (a key given in metadata counts as provided; fields used only inside {{each}} loops are not checked); each missing tag is listed under errors as substitution_data.<tag>. When false (the default), the email is sent and the missing tags are listed in the response's warnings.",
+            "example": true
           },
           "tag": {
             "type": "string",
@@ -7901,6 +7924,45 @@
                 "example": 0
               }
             }
+          },
+          "warnings": {
+            "type": "array",
+            "description": "Non-fatal problems with the accepted email. Omitted when there are none.",
+            "items": {
+              "$ref": "#/components/schemas/SendEmailWarning"
+            }
+          }
+        }
+      },
+      "SendEmailWarning": {
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "missing_required_merge_tags"
+            ],
+            "description": "Machine-readable warning type. missing_required_merge_tags: the template marks these merge tags as required, but substitution_data did not provide them, so they render empty.",
+            "example": "missing_required_merge_tags"
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable explanation",
+            "example": "The template marks these merge tags as required, but they are missing from substitution_data, so they render empty. Send enforce_required_merge_tags: true to reject such sends instead."
+          },
+          "merge_tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The missing merge tag keys (missing_required_merge_tags only)",
+            "example": [
+              "reset_password_url"
+            ]
           }
         }
       },
@@ -8155,7 +8217,7 @@
           },
           "can_send": {
             "type": "boolean",
-            "description": "Whether the domain can be used for sending emails",
+            "description": "Whether every send path (transactional emails, campaigns, sender overrides) accepts this domain right now. True only when the domain is approved (`status` is `approved`) AND its DNS is verified: DKIM and DMARC are `valid`, plus SPF for a primary domain (e.g. `example.com`) or CNAME for a subdomain (e.g. `mail.example.com`). An approved domain whose DNS records are not verified yet returns `false`.",
             "example": true
           },
           "cname_status": {
@@ -8246,7 +8308,7 @@
           },
           "can_send": {
             "type": "boolean",
-            "description": "Whether the domain can be used for sending emails",
+            "description": "Whether every send path (transactional emails, campaigns, sender overrides) accepts this domain right now. True only when the domain is approved (`status` is `approved`) AND its DNS is verified: DKIM and DMARC are `valid`, plus SPF for a primary domain (e.g. `example.com`) or CNAME for a subdomain (e.g. `mail.example.com`). An approved domain whose DNS records are not verified yet returns `false`.",
             "example": true
           },
           "cname_status": {
@@ -9739,7 +9801,7 @@
           },
           "required": {
             "type": "boolean",
-            "description": "Whether this merge tag is required when sending emails",
+            "description": "Whether the template marks this merge tag as required. A send that leaves it out gets a missing_required_merge_tags warning, or a 422 with enforce_required_merge_tags: true. New tags start optional unless they look like the email's action link or code (e.g. reset_password_url).",
             "example": true
           },
           "type": {
@@ -12218,7 +12280,7 @@
           "from": {
             "type": "string",
             "format": "email",
-            "maxLength": 255,
+            "maxLength": 254,
             "example": "no-reply@example.com"
           },
           "from_name": {
@@ -12257,7 +12319,7 @@
           "email": {
             "type": "string",
             "format": "email",
-            "maxLength": 255,
+            "maxLength": 254,
             "example": "jane@example.com"
           },
           "list_id": {
@@ -12298,7 +12360,7 @@
             "items": {
               "type": "string",
               "format": "email",
-              "maxLength": 255
+              "maxLength": 254
             },
             "example": [
               "jane@example.com",
@@ -12445,7 +12507,7 @@
           "email": {
             "type": "string",
             "format": "email",
-            "maxLength": 255,
+            "maxLength": 254,
             "description": "New email address (must remain unique within the team)"
           },
           "status": {
@@ -13602,7 +13664,7 @@
             "type": "string",
             "format": "email",
             "nullable": true,
-            "maxLength": 255,
+            "maxLength": 254,
             "example": "news@example.com"
           },
           "from_name": {
@@ -13615,7 +13677,7 @@
             "type": "string",
             "format": "email",
             "nullable": true,
-            "maxLength": 255
+            "maxLength": 254
           },
           "html_content": {
             "type": "string",
@@ -13680,7 +13742,7 @@
                   "type": "string",
                   "format": "email",
                   "nullable": true,
-                  "maxLength": 255
+                  "maxLength": 254
                 },
                 "from_email_domain": {
                   "type": "string",
@@ -13697,7 +13759,7 @@
                   "type": "string",
                   "format": "email",
                   "nullable": true,
-                  "maxLength": 255
+                  "maxLength": 254
                 }
               }
             }
@@ -13766,7 +13828,7 @@
           "email": {
             "type": "string",
             "format": "email",
-            "maxLength": 255,
+            "maxLength": 254,
             "example": "jane@example.com"
           },
           "properties": {

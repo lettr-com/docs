@@ -12,7 +12,7 @@ Every error is a JSON object with the same shape. **`error_code` identifies the 
 ```json
 {
   "error_code": "validation_error",
-  "message": "The given data was invalid.",
+  "message": "Validation failed.",
   "errors": {
     "to": ["The to field is required."],
     "subject": ["The subject must not exceed 998 characters."]
@@ -24,7 +24,7 @@ Every error is a JSON object with the same shape. **`error_code` identifies the 
 
 | Error code | HTTP status | Description |
 |-|-|-|
-| `validation_error` | 422 | Invalid request parameters or an invalid `Idempotency-Key` |
+| `validation_error` | 422 | Invalid request parameters, an invalid `Idempotency-Key`, or a missing required merge tag when `enforce_required_merge_tags` is `true` |
 | `invalid_domain` | 400 | No domain could be read from the `from` address |
 | `unconfigured_domain` | 400 | Sender domain not added, verified or approved for sending |
 | `domain_not_allowed` | 403 | The sender domain isn't one of the API key's allowed sending domains |
@@ -67,6 +67,8 @@ try {
   generic `ApiException` here) will not route it to a validation `catch` block either. See
   [Domain errors](#domain-errors) below.
 </Note>
+
+A template send with `enforce_required_merge_tags: true` also returns `422` when `substitution_data` leaves out a merge tag the template marks as required. Each missing tag gets its own key, such as `substitution_data.reset_password_url`, and nothing is sent. Without the flag, the email is sent and the success response lists the missing tags under `warnings`. See [Required Merge Tags](/learn/templates/introduction#required-merge-tags).
 
 ## Domain errors
 

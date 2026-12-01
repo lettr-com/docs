@@ -10,7 +10,7 @@ Diagnostics is where Adamko saves the most time. Instead of cross-referencing DN
 *"Why isn't my domain verifying?"* triggers a live diagnosis: Adamko queries the actual DNS records for your domain right now and compares them against what Lettr expects. For each record — DKIM, SPF, DMARC, tracking CNAME — you get a verdict:
 
 - **ok** — the record is correct and verified
-- **wait** — the record looks right but hasn't propagated yet
+- **wait** — the record looks right but hasn't propagated yet, or Lettr couldn't look it up in time and didn't check it. Ask again in a minute
 - **fix** — something is wrong, with the exact host, the expected value, what was actually found, and how to fix it
 
 He recognizes the classic mistakes: records added at the wrong host, the full domain pasted where only the subdomain belongs, multiple SPF records, a missing include, a Cloudflare-proxied CNAME that should be DNS-only, and DMARC placed at the wrong level. Every record value he quotes is click-to-copy, and he can start a [guided walkthrough](/learn/ai-assistant/guided-tours-and-nudges) on the domain page that highlights each record as you work through it.

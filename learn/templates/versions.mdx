@@ -79,7 +79,9 @@ You don't create versions by hand — every time you click **Save** in the edito
   </Step>
 </Steps>
 
-The same menu lets you **Compare** a version with another, **Show email** to preview it, and **Delete** inactive versions.
+The **Publish Version** dialog lists the version's merge tags. If the template already has an active version and the required merge tags differ from it (a required tag added or removed, or a tag switched between required and optional), the dialog shows **Warning: Merge Tag Differences Detected** with the tags that changed, so you can update your integration before the version goes live. When no version is active yet, as on a template's first publish, there is nothing to compare against and the dialog shows no warning.
+
+The same menu lets you **Show email** to preview a version and **Delete** inactive versions. Once the template has an active version, it also offers **Compare**, which shows the version's merge tags next to the active version's (see [Version Comparison](#version-comparison)).
 
 ## Active vs Inactive Versions
 
@@ -162,6 +164,22 @@ Each version can define its required merge tags (template variables):
   Include every merge tag the template uses in `substitution_data` when sending. A merge tag with no matching value renders as **empty text** — the email is still sent, with a blank where the value should be (or a link with an empty address). Names are case-sensitive, so `customer_name` does not fill `{{CUSTOMER_NAME}}`.
 </Warning>
 
+### Required and Optional Merge Tags
+
+Marking a tag as required tells Lettr the email doesn't work without it. A send that leaves a required tag out gets a warning in the API response, or can be rejected instead. See [Required Merge Tags](/learn/templates/introduction#required-merge-tags) for how sends are checked.
+
+When a merge tag appears in a template for the first time, Lettr decides whether it starts out required from its name:
+
+- Tags that look like the email's action start **required**: names ending in `_url`, `_link`, `_code`, `_token` or `_otp`, such as `reset_password_url`, `verification_code` or `magic_link`. Lettr also recognizes camelCase and uppercase spellings like `resetPasswordUrl`.
+- Footer links, branding and address or discount values that only share those endings start **optional**: for example `unsubscribe_url`, `privacy_policy_url`, `support_url`, `logo_url`, `facebook_url`, `zip_code` or `coupon_code`.
+- Every other tag starts **optional**, and so does a tag used only inside an `{{each}}` loop.
+
+To change a tag, open the template and find **Merge tags** in the email settings panel. Required tags are marked with a red **\***. Click a tag to switch it between required and optional. The choice carries over to later versions, so each tag needs setting only once.
+
+<Note>
+  Merge tags in templates saved before this check was added were all marked as required, and new versions of those templates keep that setting. If your integration intentionally leaves some of them out, sends start returning a warning for them (the email is still sent as before). Mark those tags as optional to clear it.
+</Note>
+
 ## Editor Type
 
 Templates can be created with different editor types:
@@ -223,13 +241,11 @@ To test an unpublished version through the API before it goes live, pass its num
 
 ## Version Comparison
 
-Compare versions by:
+To check a version's merge tags against what is live, click **See versions**, open the version's menu and choose **Compare**. The **Compare Merge Tags** dialog lists the active version's tags next to the selected version's, marks each as required or optional, and sums up tags that are missing, new, or have a changed required status. **Compare** appears only once the template has an active version.
 
-1. Opening a version's preview
-2. Opening another version's preview in a new tab
-3. Comparing the rendered output side-by-side
+To compare the content itself, open each version's preview with **Show email** and look at the rendered output side by side.
 
-This helps verify changes before activating a new version.
+Both checks help verify changes before activating a new version.
 
 ## API Usage
 

@@ -116,9 +116,23 @@ When creating or editing an API key, you can specify allowed IP addresses in the
 
 | Format | Example | Description |
 |--------|---------|-------------|
-| Single IP | `203.0.113.50` | Allow a single IP address |
-| CIDR notation | `198.51.100.0/24` | Allow a range of 256 IPs (198.51.100.0 - 198.51.100.255) |
+| Single IPv4 address | `203.0.113.50` | Allow a single IPv4 address |
+| Single IPv6 address | `2001:db8::1` | Allow a single IPv6 address |
+| IPv4 CIDR range | `198.51.100.0/24` | Allow a range of 256 IPs (198.51.100.0 - 198.51.100.255) |
+| IPv6 CIDR range | `2001:db8::/32` | Allow a range of IPv6 addresses |
 | Multiple entries | `10.0.0.1, 10.0.0.2` | Comma-separated list of IPs or ranges |
+
+Every entry is checked when you create or edit a key. If an entry isn't a valid IPv4 or IPv6 address or CIDR range, the key isn't saved and the error names the entries to fix, for example:
+
+```
+Invalid IP address or CIDR range: 10.0.0.0/abc. Separate multiple entries with commas.
+```
+
+Lettr saves the list in a standard form: spaces around entries are removed and IPv6 addresses are stored in their shortest spelling. An IPv6 address matches however it's written, so `2001:db8::1` and `2001:0db8:0000:0000:0000:0000:0000:0001` are the same entry.
+
+<Warning>
+  An entry that isn't a valid address or range never matches a request. On a key saved before this check, such an entry (for example `10.0.0.0/abc`) no longer lets any request through, and the key can't be saved again until the entry is corrected.
+</Warning>
 
 ### CIDR Notation Reference
 

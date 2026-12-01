@@ -100,9 +100,11 @@ Permission levels are fully enforced. Choose the level that matches your use cas
 
 For additional security, you can restrict API keys to specific IP addresses or ranges:
 
-- **Single IP**: `203.0.113.50`
-- **CIDR notation**: `198.51.100.0/24`
+- **Single IP**: an IPv4 or IPv6 address, such as `203.0.113.50` or `2001:db8::1`
+- **CIDR notation**: an IPv4 or IPv6 range, such as `198.51.100.0/24` or `2001:db8::/32`
 - **Multiple entries**: Combine IPs and ranges separated by commas
+
+Each entry is validated when you save the key, and the error names any entry that isn't a valid address or range. See [IP Restrictions](/learn/api-keys/permissions#ip-restrictions) for details.
 
 When IP restrictions are configured, requests from non-whitelisted IPs will receive a `403 Forbidden` response.
 

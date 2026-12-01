@@ -26,6 +26,8 @@ Every tool runs as you, in the team you choose (see [Choosing a Team](/learn/mcp
 | `list_emails` | List recently sent emails with filters and cursor pagination | — |
 | `get_email_detail` | Show one sent email's full delivery timeline by its request ID | — |
 
+When `send_template_email` leaves out a merge tag the template marks as required, the email is still sent and the result lists the missing tags as a warning. Set `enforce_required_merge_tags` to refuse the send instead (see [Required Merge Tags](/learn/templates/introduction#required-merge-tags)). `get_merge_tags` shows which tags are required.
+
 Both send tools accept an `idempotency_key`. When the AI reuses the same key on a retry, the email is not sent twice (see [Idempotency](/learn/sending/idempotency)). Sent emails stay in `list_emails` for about 10 days.
 
 ## Scheduled Emails
@@ -36,7 +38,7 @@ Both send tools accept an `idempotency_key`. When the AI reuses the same key on 
 | `get_scheduled_email` | Show a scheduled email's state, delivery time, sender, subject, and recipients | — |
 | `cancel_scheduled_email` | Cancel a scheduled email before it is sent | Yes |
 
-The delivery time must be at least 5 minutes and at most 30 days in the future. See the [Schedule Email](/api-reference/emails/schedule-email) endpoint for the full set of options.
+The delivery time must be at least 5 minutes and at most 30 days in the future. `schedule_email` also accepts a `template_slug`, and checks required merge tags the same way as `send_template_email`: missing ones come back as a warning, or with `enforce_required_merge_tags` nothing is scheduled. See the [Schedule Email](/api-reference/emails/schedule-email) endpoint for the full set of options.
 
 ## Templates, Folders, and Projects
 
@@ -60,8 +62,8 @@ The delivery time must be at least 5 minutes and at most 30 days in the future. 
 
 | Tool | What it does | Destructive |
 |-|-|-|
-| `list_sending_domains` | List sending domains with their verification status | — |
-| `get_domain` | Show a sending domain's DNS status and the DKIM record to publish | — |
+| `list_sending_domains` | List sending domains with their CNAME, DKIM, DMARC and SPF status and whether each can send yet. An approved domain whose DNS isn't verified shows as *Approved, DNS not verified (cannot send yet)* | — |
+| `get_domain` | Show a sending domain's DNS status, whether it can send yet, and the DKIM record to publish | — |
 | `create_domain` | Register a new sending domain and return the DNS records to publish | — |
 | `verify_domain` | Run DNS verification for a sending domain and store the result | — |
 | `delete_domain` | Delete a sending domain, which stops all sending from it | Yes |

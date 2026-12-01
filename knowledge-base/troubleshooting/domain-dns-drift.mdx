@@ -122,6 +122,8 @@ The warning wording on the record card:
 
 A record that was never valid is not given any grace. It shows the result of the latest check.
 
+A run in which Lettr couldn't look up a record in time is different from a failed run. The result says *Could not look up yourdomain.com in time. This is usually temporary, so try again in a minute.*, the record keeps its stored status, and the run doesn't count toward the three failures. This covers DMARC and SPF on sending domains, the CNAME on tracking domains, the CNAME and ownership TXT on storage domains, and inbound MX records. Verify again a minute later.
+
 ---
 
 ## What Happens to Sending

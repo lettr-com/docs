@@ -7,4 +7,6 @@ Sends an email to one or more recipients. Supports HTML, plain text, AMP content
 
 Open and click tracking are enabled by default. Set `options.open_tracking` or `options.click_tracking` to `false` in the request body to disable either. The `X-Lettr-Track-*` control headers are SMTP-only; see [Tracking](/learn/sending/tracking) for examples.
 
+When sending with `template_slug`, a merge tag the template marks as required but `substitution_data` leaves out is listed under `warnings` in the response, and the email is still sent. Set `enforce_required_merge_tags` to `true` to reject such sends with a `422` instead. See [Required Merge Tags](/learn/templates/introduction#required-merge-tags).
+
 Available to [sandbox API keys](/learn/api-keys/sandbox): all recipients are redirected to the key owner's inbox and the sender domain is replaced with the pre-verified sandbox domain.
