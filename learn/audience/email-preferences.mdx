@@ -1,9 +1,9 @@
 ---
 title: "Email Preferences Page"
-description: "The hosted Manage Email Preferences page every unsubscribe link opens: topic choices, a 30/60/90-day pause, a global unsubscribe with reasons, and recent emails, shown in the contact's language"
+description: "The hosted Manage Email Preferences page every unsubscribe link opens: your sender name and logo, topic switches that save on tap, a 30-day pause, and an unsubscribe from all marketing email with an optional reason, shown in the contact's language"
 ---
 
-**Manage email preferences** is the hosted page that every `{{unsubscribe_link}}` in a campaign opens. Recipients see their current status, choose which topics they want, pause marketing email for a while, or leave entirely. The page is built in, so there is nothing to host or design yourself.
+**Manage email preferences** is the hosted page that every `{{unsubscribe_link}}` in a campaign opens. Recipients see who the emails come from and their current status, switch individual topics on or off, pause marketing email for 30 days, or leave entirely. The page is built in, so there is nothing to host or design yourself.
 
 <Info>
   The page applies to marketing campaigns only. Transactional emails sent through the API or SMTP are not affected by anything a recipient does here. See [Complaints & Unsubscribes](/learn/suppressions/complaints-unsubscribes) for how unsubscribes work on the transactional side.
@@ -11,33 +11,40 @@ description: "The hosted Manage Email Preferences page every unsubscribe link op
 
 ## What Recipients See
 
-The page is addressed to one contact and opens from the signed link in the email they received.
+The page is addressed to one contact and opens from the signed link in the email they received. It carries your brand; the only mention of Lettr is a small "Emails by Lettr" line at the bottom.
 
 | Section | What it does |
 |-|-|
-| **Status** | A pill in the header showing **Subscribed**, **Paused** (with the end date), **Unsubscribed**, or **Not receiving emails**. The last one appears for bounced, complained, or unverified contacts, who cannot change anything from this page because no delivery is happening. |
-| **Choose what you receive** | One checkbox per topic. Every [public topic](/learn/audience/topics#public-vs-private-topics) on the team is listed, plus any private topic the contact currently holds. |
-| **Pause marketing emails** | Pause for **30**, **60**, or **90 days**. A paused contact sees the end date and a **Resume now** button. |
-| **Recent emails** | Up to the ten most recent campaigns this contact received, each linking to its web version, with the subject rendered exactly as it was delivered. |
-| **Update preferences** | The single button that commits the topic selection. |
+| **Header** | A small circle with your logo, and next to it **Emails from** with your sender name, then the recipient's address and their state: **subscribed**, **paused until** a date, **unsubscribed**, or **inactive**. Inactive covers bounced, complained, and unverified contacts. On phones the header shows the address only. |
+| **Topics** | One switch per topic, with the topic's description underneath. Every [public topic](/learn/audience/topics#public-vs-private-topics) on the team is listed, plus any private topic the contact currently holds. On larger screens a counter shows how many topics are on. |
+| **Pause everything for 30 days** | A link that pauses marketing email for 30 days. A paused contact sees **Resume now** in its place. |
+| **Unsubscribe from all marketing emails** | A button that is always on the page. It opens a short dialog asking for an optional reason. Underneath, a note tells the recipient that account emails, like receipts and password resets, still arrive. On phones the button and the note sit in a bar pinned to the bottom of the screen. |
+
+The sender name is the business name from your brand kit, or your team's name when the brand kit has none. The logo is the one published in your brand kit; without one, the circle shows the first letter of the sender name.
+
+A team without topics gets a shorter page: a sentence saying the recipient will stop getting marketing emails from you, and an **Unsubscribe** button.
 
 ## Page Language
 
 The page is translated. It opens in each contact's own language, so a German contact unsubscribes and manages preferences in German while a French contact on the same list sees French. This covers everything Lettr renders on the page, including the unsubscribe dialog and the confirmation afterwards.
 
-The page is available in 19 languages and picks one in this order:
+The page is available in 18 languages and picks one in this order:
 
-1. The contact's [communication language](/learn/multilingual-campaigns/contact-language), when it is one of the 19 languages.
+1. The contact's [communication language](/learn/multilingual-campaigns/contact-language), when the page is available in it.
 2. Your team's **Default communication language**, set under **Settings** → **Team**.
 3. English.
+
+Finnish is the one campaign language the page does not have, so Finnish contacts see it in English.
 
 This works for every campaign, not only [multilingual campaigns](/learn/multilingual-campaigns/introduction). See [The language of hosted pages](/learn/multilingual-campaigns/contact-language#the-language-of-hosted-pages) for how the contact's language is found.
 
 ## How Choices Are Applied
 
-**Ticking and unticking topics** changes only topic subscriptions. A recipient who unticks "Product updates" but leaves "Newsletter" ticked stays `subscribed` and keeps receiving the newsletter. Topic opt-outs genuinely suppress sends: consent is re-checked when the campaign's recipients are resolved and again for every batch.
+**Switching a topic** saves it straight away; there is no separate save button. The row confirms the change with an **Undo** link for a few seconds. If the save fails, the switch flips back and the row offers **Retry**. A recipient who switches off "Product updates" but leaves "Newsletter" on stays `subscribed` and keeps receiving the newsletter. Topic opt-outs genuinely suppress sends: consent is re-checked when the campaign's recipients are resolved and again for every batch.
 
-**Unticking every box** unsubscribes the contact from all marketing email. Committing an empty selection opens a short dialog asking for an optional reason before it goes through. The contact's status becomes `unsubscribed`, every topic is detached (private topics included), and any active pause is cleared.
+A private topic the recipient switches off is gone from the page on their next visit, so it cannot be switched back on.
+
+**Unsubscribing from all marketing email** works from the button or by switching off the last topic that is still on. Both open the same dialog with an optional reason. Cancelling the dialog leaves the last topic on. Once confirmed, the contact's status becomes `unsubscribed`, every topic is detached (private topics included), and any active pause is cleared.
 
 | Reason offered | |
 |-|-|
@@ -47,9 +54,16 @@ This works for every campaign, not only [multilingual campaigns](/learn/multilin
 | I'm no longer interested | I'm changing my email address |
 | Other (free text) | |
 
-**Coming back** uses the same button. An unsubscribed recipient ticks the topics they want and presses **Update preferences**, and their status returns to `subscribed` with exactly those topics. This is the only action on the page that resubscribes a contact; a pause never does.
+**Coming back** works two ways. An unsubscribed recipient sees every switch off and a **Resubscribe** button in place of the unsubscribe button:
 
-**Pausing** keeps the contact `subscribed` but sets a `paused_until` date. Campaigns skip the contact until that date passes, after which sends resume on their own. Expiry is checked at send time, with no scheduled job that could fail. Pausing is only available to subscribed contacts.
+- **Switching one topic on** returns their status to `subscribed` with only that topic.
+- **Resubscribe** returns their status to `subscribed` with every public topic on.
+
+These are the only actions on the page that resubscribe a contact; a pause never does.
+
+**Pausing** keeps the contact `subscribed` but sets a `paused_until` date 30 days out. Campaigns skip the contact until that date passes, after which sends resume on their own. Expiry is checked at send time, with no scheduled job that could fail. **Resume now** ends the pause early. Pausing is only offered to subscribed contacts on a team with topics.
+
+**Inactive contacts** (bounced, complained, or unverified) can still switch topics and unsubscribe, but cannot pause, since no delivery is happening.
 
 ## What You See on Your Side
 
@@ -65,13 +79,13 @@ Unsubscribe reasons land in the contact's [activity log](/learn/audience/contact
 
 ## Redirects and Single-Topic Links
 
-The `redirect` form of the merge tag still works. After the recipient unsubscribes from all email, Lettr sends them to your URL:
+The `redirect` form of the merge tag adds a **Continue** button to the page that takes the recipient to your URL:
 
 ```html
 <a href="{{unsubscribe_link:redirect=https://yourdomain.com/unsubscribed}}">Unsubscribe</a>
 ```
 
-Topic toggles and pauses do not redirect, since the recipient is expected to stay on the page.
+Nothing redirects automatically: the recipient leaves the page when they click **Continue**. Only `http` and `https` URLs are accepted.
 
 The one-click unsubscribe used by mail clients through the `List-Unsubscribe` header bypasses the page entirely and unsubscribes immediately, as the RFC requires. See [List-Unsubscribe](/learn/suppressions/complaints-unsubscribes#list-unsubscribe).
 
@@ -79,7 +93,7 @@ The one-click unsubscribe used by mail clients through the `List-Unsubscribe` he
 
 - **The page never fails closed.** A malformed or missing optional parameter is dropped and the page renders anyway, because refusing to show an unsubscribe page is worse than ignoring a bad query string.
 - **Rate limits are per contact, not per IP.** Corporate security gateways that prefetch every link in an email cannot exhaust a shared limit and lock a real recipient out of unsubscribing.
-- **Test emails open a preview.** Links in test sends open the same page in preview mode with a banner explaining that nothing will be recorded.
+- **Test emails open a preview.** Links in test sends open the same page in preview mode, with your sender name, logo, and public topics, and a banner explaining that nothing will be recorded.
 
 ## Next Steps
 

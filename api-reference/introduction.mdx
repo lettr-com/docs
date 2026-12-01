@@ -46,6 +46,8 @@ curl -X POST https://app.lettr.com/api/emails \
 }
 ```
 
+A template send that leaves out a required merge tag also returns a `warnings` array next to `data`. The key is only present when there is something to report. See [Required Merge Tags](/learn/templates/introduction#required-merge-tags).
+
 **Error response (400, 502):**
 
 ```json
@@ -87,7 +89,7 @@ curl -X POST https://app.lettr.com/api/emails \
 
 | Code | HTTP Status | Description |
 |-|-|-|
-| `validation_error` | 422 | Request validation failed. Check the `errors` object for field-specific messages. |
+| `validation_error` | 422 | Request validation failed. Check the `errors` object for field-specific messages. With `enforce_required_merge_tags: true`, a missing required merge tag is reported here as `substitution_data.<tag>`. |
 | `invalid_domain` | 400 | The sender domain could not be determined from the email address. |
 | `unconfigured_domain` | 400 | The sender domain is not configured or approved for sending. |
 | `send_error` | 400 | General error during email send preparation. |
@@ -132,6 +134,10 @@ The `X-Lettr-Track-Opens` and `X-Lettr-Track-Clicks` headers control tracking on
 <Note>
   Since `transactional` defaults to `true`, you only need to explicitly set it when sending marketing emails (`transactional: false`).
 </Note>
+
+### Required Merge Tags
+
+For sends with `template_slug`, Lettr checks `substitution_data` against the merge tags the template marks as required. By default a missing tag doesn't stop the send: the email goes out and the response lists the tag under `warnings`. Set `enforce_required_merge_tags` to `true` to get a `422` instead, with nothing sent or scheduled. See [Required Merge Tags](/learn/templates/introduction#required-merge-tags) for the response shapes and what counts as missing.
 
 ### Custom Headers
 

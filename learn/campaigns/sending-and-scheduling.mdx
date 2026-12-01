@@ -35,11 +35,11 @@ Two important rules to keep in mind:
 
 ## Sending a Campaign Immediately
 
-From the Review step of the builder, click **Send now**.
+In the Schedule step, choose **Send immediately**. Then, in the Review & Send step, click **Send campaign**. The button stays disabled while the step still lists something to fix, such as a missing subject or no verified sending domain.
 
 What happens:
 
-1. Lettr checks that the campaign can go out: it has a subject, from address and body, the sender's domain is verified for your team, the audience has at least one subscribed contact, and your team doesn't have more contacts than its plan allows. If a check fails, the campaign stays in Draft and the message says what to fix.
+1. Lettr checks that the campaign can go out: it has a subject, from address and body, the sender's domain is verified for your team, the audience has at least one subscribed contact, and your team doesn't have more contacts than its plan allows. If a check fails, the campaign stays in Draft and a notification says what to fix.
 2. The campaign moves to `Preparing` and starts resolving recipients
 3. Once recipients are resolved and the content is checked, the campaign moves to `Sending` and emails start going out in batches
 4. When every recipient has been processed, the campaign moves to `Sent`
@@ -48,7 +48,7 @@ You're returned to the campaign's Show page, where you can watch progress in rea
 
 ## Scheduling for Later
 
-In the Schedule step of the builder, choose **Schedule** and pick a date and time less than one year ahead. Lettr runs the same checks as for sending now, then the campaign moves to `Scheduled` and waits.
+In the Schedule step of the builder, choose **Schedule for later** and pick a date and time less than one year ahead, then click **Send campaign** in the Review & Send step. Lettr runs the same checks as for sending now, then the campaign moves to `Scheduled` and waits.
 
 On the Campaigns list, a scheduled campaign shows its send time in blue in the **Sent** column, with a countdown such as "in 40 min" or "in 6 days" that turns into "Sending any moment" once the time has passed. Hover over it to see the full date and time zone.
 
@@ -66,7 +66,7 @@ When you pick a time in the schedule picker, Lettr interprets it in your **brows
 
 ### When the Schedule Fires
 
-Lettr checks every minute for campaigns whose scheduled time has been reached. When yours is up, Lettr runs the send checks again, and the campaign moves from `Scheduled` to `Preparing` and follows the same flow as a "Send now" campaign from there.
+Lettr checks every minute for campaigns whose scheduled time has been reached. When yours is up, Lettr runs the send checks again, and the campaign moves from `Scheduled` to `Preparing` and follows the same flow as a campaign sent immediately from there.
 
 If the campaign can no longer go out, for example because its sending domain lost verification or its audience emptied, it moves to `Failed` instead. If an unexpected error stops it from starting, Lettr tries again every minute and marks it `Failed` after an hour. One campaign's problem never holds back other campaigns due at the same time.
 

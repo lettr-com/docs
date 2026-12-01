@@ -98,6 +98,71 @@ curl -X POST https://app.lettr.com/api/emails \
   If no `project_id` is specified, Lettr uses your team's default project. Make sure a default project is configured in your team settings, or the API will return a 404 error.
 </Note>
 
+### Required Merge Tags
+
+Each merge tag in a template is either required or optional. Lettr picks a default when the tag first appears and you can change it in the template's settings (see [Required and Optional Merge Tags](/learn/templates/versions#required-and-optional-merge-tags)).
+
+When a send leaves out a required tag, Lettr still sends the email and the tag renders as empty text, but the response gains a `warnings` array that names the missing tags:
+
+```json
+{
+  "message": "Email queued for delivery.",
+  "data": {
+    "request_id": "7582751837467401763",
+    "accepted": 1,
+    "rejected": 0
+  },
+  "warnings": [
+    {
+      "code": "missing_required_merge_tags",
+      "message": "The template marks these merge tags as required, but they are missing from substitution_data, so they render empty. Send enforce_required_merge_tags: true to reject such sends instead.",
+      "merge_tags": ["reset_password_url"]
+    }
+  ]
+}
+```
+
+`warnings` is only present when something is missing, so a complete send returns the same response as before. Log it or alert on it to catch a broken integration early.
+
+A required tag counts as **missing** when its key is absent from `substitution_data`, set to `null`, or an empty or whitespace-only string. `0` and `false` are real values and count as provided. Tags used only inside an `{{each}}` loop are filled per item and are not checked, and nothing is checked when `options.perform_substitutions` is `false`.
+
+To reject the send instead, set `enforce_required_merge_tags` to `true`:
+
+```bash
+curl -X POST https://app.lettr.com/api/emails \
+  -H "Authorization: Bearer lttr_xxxxxxxxxxxx" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "from": "you@example.com",
+    "to": ["recipient@example.com"],
+    "template_slug": "password-reset",
+    "substitution_data": {
+      "name": "John"
+    },
+    "enforce_required_merge_tags": true
+  }'
+```
+
+If a required tag is missing, nothing is sent and the API returns `422` with one `substitution_data.<tag>` error per missing tag:
+
+```json
+{
+  "message": "Validation failed.",
+  "error_code": "validation_error",
+  "errors": {
+    "substitution_data.reset_password_url": [
+      "The reset_password_url merge tag is required by template 'password-reset'."
+    ]
+  }
+}
+```
+
+[Scheduled emails](/api-reference/emails/schedule-email) work the same way: the scheduling response carries the warning, or with `enforce_required_merge_tags: true` nothing is scheduled. The MCP tools `send_template_email` and `schedule_email` take the same option.
+
+<Note>
+  Merge tags in templates saved before this check was added were all marked as required. If your integration leaves some of them out on purpose, its sends now return a warning, though the emails go out exactly as before. Mark those tags as optional in the template to clear it.
+</Note>
+
 ## Template vs Inline Content
 
 Choose the approach that fits your use case:
@@ -219,7 +284,8 @@ When sending with templates, these parameters control template behavior:
 | `template_slug` | string | No* | Template identifier (slug name) |
 | `template_version` | integer | No | Specific version number (uses active version if omitted) |
 | `project_id` | integer | No | Project containing the template (uses default project if omitted) |
-| `substitution_data` | object | No | Key-value pairs for template variable substitution. All values must be strings. |
+| `substitution_data` | object | No | Key-value pairs for template variable substitution. Values can be strings, numbers, booleans, `null`, or arrays of objects for loops. |
+| `enforce_required_merge_tags` | boolean | No | Reject the send with a `422` when a [required merge tag](#required-merge-tags) is missing, instead of sending it with a warning. Defaults to `false`. |
 | `metadata` | object | No | Key-value data passed to webhooks (not used in templates). All values must be strings. |
 
 *Required if not providing `html` or `text` content directly.

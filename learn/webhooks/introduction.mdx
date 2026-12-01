@@ -75,6 +75,16 @@ Webhooks can be managed through the Lettr dashboard or the API. The API provides
   Follow an interactive walkthrough of this guide inside Lettr.
 </Card>
 
+#### If Your Webhook URL Is Rejected
+
+Before saving a webhook, Lettr checks that its endpoint can receive events. If the check fails, the webhook isn't saved and the error starts with "We couldn't verify your webhook URL", followed by the reason. For an endpoint that answers with a status outside the 2xx range, the error names that status:
+
+```
+We couldn't verify your webhook URL: it answered with HTTP status 422. It must answer a POST request with a 2xx status.
+```
+
+Make sure the endpoint is publicly reachable and returns a 2xx status to a `POST` request, then save again. Creating or updating a webhook through the API (`POST /api/webhooks` or `PUT /api/webhooks/{webhookId}`) returns the same message with a `400` status, and the MCP webhook tools report it too.
+
 ### Editing a Webhook
 
 To update a webhook's URL, events, or authentication:

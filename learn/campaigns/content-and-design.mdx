@@ -29,7 +29,7 @@ Three fields make up the sender:
 | **Reply-to** | Optional. Leave blank to keep replies going to the from address, or set a separate address (for example, a support inbox). |
 
 <Warning>
-  The from address must be on a sending domain you've verified for your team. If you try to send a campaign from an unverified domain, the send will fail at the delivery stage. The domain picker in the builder only shows verified domains, so this shouldn't normally happen — but if you remove a domain after building a campaign, the campaign will fail when you try to send it.
+  The from address must be on a sending domain you've verified for your team. The domain picker in the builder only shows verified domains, and if your team has none yet, the Review & Send step says *Add and verify a sending domain before sending.* and keeps **Send campaign** disabled. If you remove or break a domain after building a campaign, Lettr refuses the send, the campaign stays in Draft, and a notification tells you why. A scheduled campaign whose domain stops being verified moves to `Failed` when its send time comes.
 </Warning>
 
 ## Content Editors
@@ -62,7 +62,7 @@ This is the right choice when:
 - You need fine control over inline styles, dark-mode CSS, or specific client quirks
 - You want to use Lettr's AI to iterate quickly on a hand-coded design
 
-Saves from the HTML editor flow back into the campaign immediately. If you switch back to the visual editor after editing HTML, the visual editor reopens with the latest content.
+In the HTML editor opened from a campaign, **Save** and **Save and Close** both attach what you saved to that campaign, so the builder shows the new content straight away. This only happens while the campaign is a Draft. If it has been scheduled or is already sending, saving still keeps your HTML in the email, but the campaign's content stays as it was; to change what it sends, unschedule it first. If you switch back to the visual editor after editing HTML, the visual editor reopens with the latest content.
 
 ### Linking a Template
 
@@ -111,7 +111,7 @@ If a recipient doesn't have a value set for a property, the [fallback value](/le
 
 ### The Unsubscribe Link
 
-Every campaign you send through Lettr must include an unsubscribe mechanism. Lettr exposes this as a merge tag: `{{unsubscribe_link}}`. At send time it's replaced with a unique signed per-recipient URL that opens the hosted [Manage email preferences](/learn/audience/email-preferences) page, where the recipient can untick topics, pause marketing email for 30, 60, or 90 days, or unsubscribe from everything. A full unsubscribe marks the contact as `unsubscribed` and fires the corresponding webhook event.
+Every campaign you send through Lettr must include an unsubscribe mechanism. Lettr exposes this as a merge tag: `{{unsubscribe_link}}`. At send time it's replaced with a unique signed per-recipient URL that opens the hosted [Manage email preferences](/learn/audience/email-preferences) page, where the recipient can switch topics off, pause marketing email for 30 days, or unsubscribe from everything. A full unsubscribe marks the contact as `unsubscribed` and fires the corresponding webhook event.
 
 A typical footer looks like:
 
@@ -122,13 +122,13 @@ A typical footer looks like:
 </p>
 ```
 
-You can also customize the page recipients land on after unsubscribing using the optional redirect form:
+You can also send recipients on to a page of your own using the optional redirect form:
 
 ```html
 <a href="{{unsubscribe_link:redirect=https://yourdomain.com/unsubscribed}}">Unsubscribe</a>
 ```
 
-After they unsubscribe, Lettr redirects to your URL with a confirmation parameter so you can show a "Sorry to see you go" page on your own site.
+This adds a **Continue** button to the preferences page that takes the recipient to your URL, for example a "Sorry to see you go" page on your own site. Lettr does not redirect automatically.
 
 #### Automatic Fallback Footer
 
@@ -137,7 +137,7 @@ Because the unsubscribe link is mandatory for marketing campaigns (`transactiona
 You'll see this surfaced as a warning in the campaign builder in two places:
 
 - **In the HTML editor**: a banner above the code editor flags that no unsubscribe tag was found and offers an **Insert link** button that drops a styled footer into your HTML.
-- **On the Review step**: the same warning appears next to **Send a test email**, reminding you that Lettr will append the default footer to the test send and to every real send.
+- **On the Review & Send step**: the same warning appears next to **Send a test email**, reminding you that Lettr will append the default footer to the test send and to every real send.
 
 Neither warning blocks you from saving the template or sending the test. The fallback is a safety net, not a gate. If you want full control over the styling and copy, add `{{unsubscribe_link}}` to your own footer and the auto-append is skipped.
 
@@ -198,7 +198,7 @@ Every campaign email also carries a plain text version that Lettr generates from
 
 ### Sending a Test Email
 
-From the Compose or Review step, click **Send test email** and enter one or more recipient addresses (yourself, teammates, a QA address). The test arrives as a transactional email; tracking is disabled on tests to keep them out of campaign analytics. Tests are rate-limited to prevent accidents.
+From the Compose or Review & Send step, click **Send test email** and enter one or more recipient addresses (yourself, teammates, a QA address). The test arrives as a transactional email; tracking is disabled on tests to keep them out of campaign analytics. Tests are rate-limited to prevent accidents.
 
 On a draft, the test sends what is currently in the editor, including changes you haven't saved yet, so you can check an edit before committing it.
 

@@ -49,7 +49,7 @@ A contact is excluded from a campaign send if their status is anything other tha
 | `bounced` | **Yes** | Their email permanently failed previously; sending again would hurt your reputation |
 | `complained` | **Yes** | They marked you as spam previously; sending again would compound the problem |
 | `unverified` | **Yes** | They haven't completed [double opt-in](/learn/audience/double-opt-in) |
-| `subscribed` and paused | **Yes** | The contact paused marketing email from the [preferences page](/learn/audience/email-preferences) for 30, 60, or 90 days. They are excluded until the pause ends |
+| `subscribed` and paused | **Yes** | The contact paused marketing email from the [preferences page](/learn/audience/email-preferences) for 30 days. They are excluded until the pause ends |
 
 This filter applies even when you pick "All contacts" or include contacts via lists or segments — non-subscribed contacts are silently filtered out at the recipient-resolution step.
 

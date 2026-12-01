@@ -111,7 +111,7 @@ After the scoring process completes, your domain transitions into one of three s
 | **Approved** | Domain passed the evaluation and can send emails |
 | **Blocked** | Domain scored below 50 — flagged for manual review |
 
-Only domains with **Approved** status can send emails. If you try to send from a domain that's still pending or has been blocked, the API will return an error indicating the domain is not configured or approved for sending.
+Only domains with **Approved** status can send emails, and only once their DNS records are verified. The API's `can_send` field is `true` when both are in place. If you try to send from a domain that's still pending or has been blocked, the API will return an error indicating the domain is not configured or approved for sending.
 
 ## Timeline
 

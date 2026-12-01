@@ -7,4 +7,6 @@ Schedule a transactional email for future delivery, up to 30 days ahead. Accepts
 
 The response returns a Lettr ID that starts with `sch_`. Use it to [get](/api-reference/emails/get-scheduled-email) or [cancel](/api-reference/emails/cancel-scheduled-email) the email. `transmission_id` stays `null` until the email is actually sent, so don't read it from the scheduling response.
 
+With a `template_slug`, required merge tags are checked when you schedule: missing ones are listed under `warnings` in the response, or, with `enforce_required_merge_tags: true`, the request fails with a `422` and nothing is scheduled. See [Required Merge Tags](/learn/templates/introduction#required-merge-tags).
+
 A scheduled email counts against your [quota](/learn/sending/usage-quotas) on the day it is sent, not the day you schedule it. The `Idempotency-Key` header is ignored on this endpoint.

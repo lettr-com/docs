@@ -23,7 +23,7 @@ Domain verification confirms that you own the domain and have correctly configur
     Return to Lettr and click **Verify DNS Records**, or call the verification API endpoint. Lettr queries your DNS records and checks that they match the expected values.
   </Step>
   <Step title="Lettr Confirms the Records">
-    Each DNS record receives a status: `valid`, `unverified`, `invalid`, `missing`, or `not_applicable` (for the record your domain type doesn't use). Sending from the domain requires all required records to be valid and the domain to have **Approved** status.
+    Each DNS record receives a status: `valid`, `unverified`, `invalid`, `missing`, or `not_applicable` (for the record your domain type doesn't use). Sending from the domain requires all required records to be valid and the domain to have **Approved** status. If Lettr can't look up a record in time, that record isn't checked on this run and keeps its previous status (see [DNS Lookup Ran Out of Time](#dns-lookup-ran-out-of-time)).
   </Step>
 </Steps>
 
@@ -44,6 +44,21 @@ After adding DNS records, changes do not take effect instantly. Propagation typi
 <Note>
   Most providers propagate within 1–2 hours. If your records are still not visible after 48 hours, the issue is likely a configuration problem rather than propagation delay.
 </Note>
+
+---
+
+### DNS Lookup Ran Out of Time
+
+Lettr allows a few seconds for all of a domain's DNS lookups in one verification run. If your DNS servers answer too slowly, the run reports the record as not checked instead of missing:
+
+*Could not look up _dmarc.yourdomain.com in time. This is usually temporary, so try again in a minute.*
+
+The record keeps the status it had before the run, so a record that was `valid` stays `valid`, and a slow answer doesn't count as a failed check. In the API response, the record's status field (for example `dmarc_status`) shows that kept status, and the message is in `dns.dmarc_error` or `dns.spf_error`.
+
+**What to do:**
+
+- Wait a minute and verify again.
+- If the message keeps appearing, check that your domain's nameservers respond, for example with `dig TXT _dmarc.yourdomain.com`. Slow or unreachable nameservers can also make mailbox providers fail to authenticate your mail.
 
 ---
 
@@ -246,6 +261,8 @@ Each DNS record will have one of these statuses:
 | `invalid` | Record found but the value does not match |
 | `missing` | Record not found at the expected DNS name |
 | `not_applicable` | Record not required for this domain type (SPF on subdomains, CNAME on root domains) |
+
+`can_send` is `true` only when the domain is **Approved**, `dkim_status` and `dmarc_status` are `valid`, and the routing record is `valid`: `spf_status` for a root domain, `cname_status` for a subdomain. An approved domain with any of these records still unverified returns `can_send: false`.
 
 ---
 
