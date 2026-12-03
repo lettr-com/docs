@@ -669,6 +669,10 @@
   },
   "redirects": [
     {
+      "source": "/resources/security",
+      "destination": "/knowledge-base/best-practices/security"
+    },
+    {
       "source": "/knowledge-base/concepts/transactional-email",
       "destination": "/knowledge-base/best-practices/transactional-vs-marketing"
     },

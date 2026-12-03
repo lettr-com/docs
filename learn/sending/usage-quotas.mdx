@@ -32,7 +32,7 @@ A request that sends to 50 recipients counts as 1 API request for rate limiting 
 | Enterprise | Custom | — |
 
 <Note>
-  The free tier has both a monthly limit (3,000 emails) and a daily limit (100 emails per day). Paid plans have monthly limits only — there is no daily cap.
+  The free tier has both a monthly limit (3,000 emails) and a daily limit (100 emails per day). Paid plans have monthly limits only — there is no daily cap from the plan. New teams on any plan also start with a [temporary sending limit](#sending-limits-for-new-teams).
 </Note>
 
 ## How Usage Is Tracked
@@ -61,7 +61,7 @@ Because reservation happens up front and atomically, concurrent sends at the lim
 
 ## Quota Response Headers
 
-The [Send Email](/api-reference/emails/send-email) endpoint returns headers that let you track your quota usage in real time. These headers are present for **free tier** teams:
+The [Send Email](/api-reference/emails/send-email) endpoint returns headers that let you track your quota usage in real time. These headers are present for **free tier** teams and for [new teams](#sending-limits-for-new-teams) that still have a temporary sending limit:
 
 | Header | Description |
 |--------|-------------|
@@ -71,6 +71,11 @@ The [Send Email](/api-reference/emails/send-email) endpoint returns headers that
 | `X-Monthly-Limit` | Maximum number of emails you can send per billing month. |
 | `X-Monthly-Remaining` | How many emails you have left this month. |
 | `X-Monthly-Reset` | Unix timestamp when the monthly counter resets (start of next billing month). |
+| `X-Hourly-Limit` | Maximum number of emails you can send per hour. |
+| `X-Hourly-Remaining` | How many emails you have left this hour. |
+| `X-Hourly-Reset` | Unix timestamp when the hourly counter resets (start of the next hour, UTC). |
+
+The monthly headers are returned only to free tier teams. The hourly headers are returned only while a temporary hourly limit applies to your team.
 
 Use these headers to monitor your usage programmatically and take action before you hit the limit. For example, you can check `X-Monthly-Remaining` after each send and alert your team when it drops below a threshold.
 
@@ -96,7 +101,19 @@ On paid plans, your sending is never interrupted. Emails beyond your monthly quo
 
 The free tier enforces hard limits. Once you reach either the daily cap (100 emails per day) or the monthly cap (3,000 emails per month), additional send requests are rejected until the limit resets. The daily limit resets at midnight UTC, and the monthly limit resets at the start of your billing cycle.
 
-If you're on the free tier and consistently hitting limits, upgrading to a paid plan removes the daily cap entirely and gives you significantly more monthly volume.
+If you're on the free tier and consistently hitting limits, upgrading to a paid plan removes the free tier's daily cap and gives you significantly more monthly volume.
+
+## Sending Limits for New Teams
+
+Every new team, on any plan, starts with a temporary limit on how many emails it can send per hour and per day. This limit is separate from your plan's monthly quota. It protects the shared sending infrastructure from newly created accounts that send abusive mail.
+
+- **It rises as you send.** Each day on which your team sends email without triggering abuse detection counts toward raising the limit. Days without any sending don't count.
+- **It ends on its own.** After enough of those days the limit is removed, and only your plan's quota applies.
+- **Requests over the limit are rejected in full.** The API returns `429` with the error code `hourly_quota_exceeded` or `daily_quota_exceeded`, and nothing is partially sent. The hourly counter resets at the start of each hour (UTC) and the daily counter at midnight UTC.
+
+While the limit applies, the [quota response headers](#quota-response-headers) show your current hourly and daily limits and how much of each is left.
+
+If you need to send more from day one — for example, because you're moving an existing sending programme to Lettr — contact [support@lettr.com](mailto:support@lettr.com) and we can remove the limit for your team.
 
 ## Abuse Detection
 

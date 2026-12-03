@@ -100,7 +100,8 @@ A template send that leaves out a required merge tag also returns a `warnings` a
 | `campaign_not_sendable` | 422 | The campaign can't be sent or scheduled: it isn't a draft, it's missing a subject, sender or content, a sender's domain isn't verified for your team, the audience has no subscribed contacts, or your team has more contacts than its plan allows. The message says which. |
 | `rate_limit_exceeded` | 429 | Too many API requests. Slow down and retry after the `Retry-After` period. |
 | `quota_exceeded` | 429 | Monthly sending quota exceeded. Upgrade your plan to continue sending. |
-| `daily_quota_exceeded` | 429 | Daily sending quota exceeded (free tier). Try again tomorrow. |
+| `daily_quota_exceeded` | 429 | Daily sending quota exceeded (free tier and new teams). Try again tomorrow. |
+| `hourly_quota_exceeded` | 429 | Hourly sending limit exceeded (new teams). Try again next hour. |
 | `internal_error` | 500 | An unexpected error while creating, sending or scheduling a campaign. Retry later. |
 | `transmission_failed` | 502 | Email transmission to the upstream provider failed. |
 | `auth_unavailable` | 503 | Lettr couldn't verify your API key because of a temporary problem on its side. This doesn't mean the key is invalid (an invalid key returns `401`). Retry after the `Retry-After` delay, currently 5 seconds. |

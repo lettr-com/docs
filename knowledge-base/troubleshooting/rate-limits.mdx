@@ -21,7 +21,7 @@ The Lettr API returns HTTP `429` when a request exceeds a rate limit or a sendin
 
 A per-IP `429` can also hit live-key traffic. It comes from the network edge, so it is not produced by the team limiter and its body differs from the one below. On API routes its JSON body uses `error_code` `api_rate_limited` instead of `rate_limit_exceeded`.
 
-A `429` whose body has `error_code` set to `quota_exceeded` or `daily_quota_exceeded` comes from a sending quota rather than a rate limit, so slowing down won't clear it. See [Email Usage & Quotas](/learn/sending/usage-quotas).
+A `429` whose body has `error_code` set to `quota_exceeded`, `daily_quota_exceeded` or `hourly_quota_exceeded` comes from a sending quota rather than a rate limit, so slowing down won't clear it. See [Email Usage & Quotas](/learn/sending/usage-quotas).
 
 ---
 

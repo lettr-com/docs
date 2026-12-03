@@ -176,7 +176,7 @@ Choose your framework or library for specific setup instructions:
 
 <AccordionGroup>
   <Accordion title="Authentication Failed">
-    If you see "Authentication failed" or "535 Authentication credentials invalid":
+    If the server replies with `535 Authentication failed`, `535 Invalid API key`, or `535 Invalid username`:
 
     - Verify your API key is correct and starts with `lttr_`
     - Check that the username is exactly `lettr` (lowercase) — not your email address
@@ -242,7 +242,7 @@ Here's a quick comparison to help you decide:
 | **BCC** | Not private — BCC recipients are visible | Kept private |
 | **Templates** | Not supported | Full template support |
 | **Metadata** | Not supported | Custom metadata supported |
-| **Webhooks** | Not supported | Full event tracking |
+| **Webhooks** | Supported — same events as the API | Full event tracking |
 | **Performance** | Slower — persistent connection overhead | Faster — single HTTP request |
 
 <Info>
