@@ -36,7 +36,7 @@ Every API response includes rate limit headers:
 
 ## Sending Quota Headers
 
-The [Send Email](/api-reference/emails/send-email) endpoint returns additional headers that track your email sending quotas. These headers are present for **free tier** teams.
+The [Send Email](/api-reference/emails/send-email) endpoint returns additional headers that track your email sending quotas. These headers are present for **free tier** teams and for [new teams](/learn/sending/usage-quotas#sending-limits-for-new-teams) that still have a temporary sending limit.
 
 These counters are denominated in **recipients, not requests** — every address across `to`, `cc`, and `bcc` decrements them by one. A single request with 8 addresses moves `X-Daily-Remaining` by 8. Quota is also enforced all-or-nothing: a request that would exceed a limit is rejected in full rather than partially delivered. See [Email Usage & Quotas](/learn/sending/usage-quotas) for details.
 
@@ -48,7 +48,19 @@ These counters are denominated in **recipients, not requests** — every address
 | `X-Daily-Remaining` | `integer` | How many emails you have left today. |
 | `X-Daily-Reset` | `integer` | Unix timestamp (in seconds) when the daily counter resets (midnight UTC). |
 
+### Hourly Quota
+
+Returned only while a temporary hourly limit applies to your team.
+
+| Header | Type | Description |
+|--------|------|-------------|
+| `X-Hourly-Limit` | `integer` | Maximum number of emails you can send per hour. |
+| `X-Hourly-Remaining` | `integer` | How many emails you have left this hour. |
+| `X-Hourly-Reset` | `integer` | Unix timestamp (in seconds) when the hourly counter resets (start of the next hour, UTC). |
+
 ### Monthly Quota
+
+Returned only to free tier teams.
 
 | Header | Type | Description |
 |--------|------|-------------|
@@ -63,7 +75,8 @@ When you exceed a limit, the API returns a `429` response with one of these erro
 | Error Code | Description |
 |------------|-------------|
 | `rate_limit_exceeded` | Too many API requests. Slow down and retry after the `Retry-After` period. |
-| `daily_quota_exceeded` | Daily sending quota exceeded (free tier). Try again after midnight UTC. |
+| `hourly_quota_exceeded` | Hourly sending limit exceeded (new teams). Try again at the start of the next hour. |
+| `daily_quota_exceeded` | Daily sending quota exceeded (free tier and new teams). Try again after midnight UTC. |
 | `quota_exceeded` | Monthly sending quota exceeded. Upgrade your plan to continue sending. |
 
 ```json 429 Rate Limit Exceeded
@@ -73,16 +86,23 @@ When you exceed a limit, the API returns a `429` response with one of these erro
 }
 ```
 
+```json 429 Hourly Quota Exceeded
+{
+  "message": "Hourly sending quota exceeded: 20/20 emails used.",
+  "error_code": "hourly_quota_exceeded"
+}
+```
+
 ```json 429 Daily Quota Exceeded
 {
-  "message": "Daily sending quota exceeded. Please try again tomorrow.",
+  "message": "Daily sending quota exceeded: 100/100 emails used.",
   "error_code": "daily_quota_exceeded"
 }
 ```
 
 ```json 429 Monthly Quota Exceeded
 {
-  "message": "Sending quota exceeded. Upgrade your plan to continue sending.",
+  "message": "Sending quota exceeded: 3000/3000 emails used.",
   "error_code": "quota_exceeded"
 }
 ```
