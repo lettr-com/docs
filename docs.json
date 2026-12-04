@@ -256,6 +256,7 @@
                 "group": "Suppressions",
                 "pages": [
                   "learn/suppressions/introduction",
+                  "learn/suppressions/suppressions-page",
                   "learn/suppressions/bounces",
                   "learn/suppressions/complaints-unsubscribes"
                 ]
