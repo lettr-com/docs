@@ -94,4 +94,4 @@ Changes are automatically deployed when pushed to the `main` branch.
 
 - [Mintlify Documentation](https://mintlify.com/docs)
 - [Lettr Dashboard](https://app.lettr.com)
-- [Lettr Status](https://status.lettr.com)
+- [Lettr Status](https://uptime.lettr.com)
