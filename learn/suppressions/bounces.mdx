@@ -41,8 +41,10 @@ When a hard bounce occurs, you receive a `message.bounce` webhook event. Hard bo
 ```
 
 <Warning>
-  Hard-bounced addresses are automatically suppressed and should be removed from your mailing lists. Continuing to send to these addresses damages your sender reputation.
+  Hard-bounced addresses are automatically suppressed for all email, transactional and marketing, and should be removed from your mailing lists. Continuing to send to these addresses damages your sender reputation.
 </Warning>
+
+Each suppressed address appears on the [Suppressions page](/learn/suppressions/suppressions-page) with the reason `Hard bounce` and the date of the bounce.
 
 ### Soft Bounces
 
@@ -88,7 +90,7 @@ Lettr automatically handles bounces for you:
     All bounces are logged and tracked in your dashboard with full details.
   </Step>
   <Step title="Suppresses Hard Bounces">
-    Hard-bounced addresses are automatically added to your suppression list.
+    Hard-bounced addresses are automatically added to your suppression list, which you can open on the [Suppressions page](/learn/suppressions/suppressions-page). A contact with that address is marked `bounced`.
   </Step>
   <Step title="Retries Soft Bounces">
     Soft bounces are automatically retried with exponential backoff.
@@ -122,7 +124,7 @@ Lettr uses numeric bounce classes to categorize bounces. These correspond to the
 | `90` | Unsubscribe Bounce | Hard | Recipient unsubscribed via the bounce | Remove from list |
 
 <Note>
-  Hard bounce classes (10, 30, 90) result in automatic suppression. Soft bounce classes may lead to suppression if delivery continues to fail after retries.
+  Hard bounce classes (10, 30, 90) result in automatic suppression. Classes 10 and 30 block all email to the address. Class 90 is an unsubscribe request, so it blocks marketing email only. Soft bounce classes may lead to suppression if delivery continues to fail after retries.
 </Note>
 
 ## Handling Bounces
@@ -304,11 +306,11 @@ Handle OOB bounces the same way as regular bounces — update your records and s
 ## Related Topics
 
 <CardGroup cols={2}>
+  <Card title="Suppressions Page" icon="shield-halved" href="/learn/suppressions/suppressions-page">
+    Check whether an address is blocked, and since when
+  </Card>
   <Card title="Webhook Events" icon="bell" href="/learn/webhooks/event-types">
     Complete reference for all webhook event types
-  </Card>
-  <Card title="Handling Webhooks" icon="code" href="/learn/webhooks/handling">
-    Best practices for webhook implementation
   </Card>
   <Card title="Sending Best Practices" icon="paper-plane" href="/learn/sending/best-practices">
     Tips for improving deliverability

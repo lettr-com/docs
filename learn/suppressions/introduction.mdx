@@ -11,11 +11,13 @@ Suppressed addresses are email addresses that should not receive emails. When yo
 
 Addresses can be suppressed for several reasons:
 
-| Reason | Description | How It's Added |
-|--------|-------------|----------------|
-| **Hard bounce** | Address doesn't exist or is permanently unreachable | Automatically on bounce |
-| **Spam complaint** | Recipient marked your email as spam | Automatically on complaint |
-| **Unsubscribe** | Recipient opted out via List-Unsubscribe | On unsubscribe from an API send (campaign unsubscribes update the contact instead) |
+| Reason | Description | How It's Added | What It Blocks |
+|--------|-------------|----------------|----------------|
+| **Hard bounce** | Address doesn't exist or is permanently unreachable | Automatically on bounce | Transactional and marketing email |
+| **Spam complaint** | Recipient marked your email as spam | Automatically on complaint | Marketing email |
+| **Unsubscribe** | Recipient opted out via List-Unsubscribe | On unsubscribe from an API send (campaign unsubscribes update the contact instead) | Marketing email |
+
+Each team has its own suppression list. The [Suppressions page](/learn/suppressions/suppressions-page) in the dashboard shows it: every blocked address with the reason, the type of email that is blocked, and the date.
 
 ## How Suppressions Work
 
@@ -59,10 +61,12 @@ Lettr automatically suppresses addresses when certain events occur:
 
 | Event | Suppression Behavior |
 |-------|---------------------|
-| **Hard bounce** | Address is permanently suppressed |
-| **Spam complaint** | Address is permanently suppressed |
-| **List unsubscribe** | Address is permanently suppressed |
-| **Link unsubscribe** | Address is permanently suppressed |
+| **Hard bounce** | Address is suppressed for all email, transactional and marketing |
+| **Spam complaint** | Address is suppressed for marketing email. Transactional email, such as a password reset, still arrives |
+| **List unsubscribe** | Address is suppressed for marketing email |
+| **Link unsubscribe** | Address is suppressed for marketing email |
+
+An address stays suppressed until it is removed from the list.
 
 <Note>
   Soft bounces (temporary failures like mailbox full) do not result in immediate suppression. Delivery is retried automatically and the address is only suppressed after repeated failures.
@@ -70,11 +74,13 @@ Lettr automatically suppresses addresses when certain events occur:
 
 ## Monitoring Suppressions
 
+Open **Suppressions** in the sidebar to see your team's list. Search for an exact address to check whether it is blocked and why, or filter the list by reason and by the type of email that is blocked. See [Suppressions Page](/learn/suppressions/suppressions-page) for what each column means.
+
 <Tip>
   For a quick one-off check, ask [Adamko](/learn/ai-assistant/troubleshooting-and-diagnostics): *"is jane@acme.com suppressed?"* — he checks the suppression list, tells you why the address was suppressed and when, and can diagnose the underlying delivery problem in the same conversation.
 </Tip>
 
-You can track suppression events using webhooks. When an address is suppressed due to a bounce, complaint, or unsubscribe, you receive a webhook event that you can use to update your own systems.
+To react to suppressions in your own application, track them with webhooks. When an address is suppressed due to a bounce, complaint, or unsubscribe, you receive a webhook event that you can use to update your own systems.
 
 Webhook payloads arrive as an array of events in SparkPost format. Each event is wrapped in an `msys` object containing the event category and data. See [Handling Webhooks](/learn/webhooks/handling) for full details on the payload structure.
 
@@ -158,6 +164,9 @@ if (data.type === 'list_unsubscribe' || data.type === 'link_unsubscribe') {
 ## Learn More
 
 <CardGroup cols={2}>
+  <Card title="Suppressions Page" icon="shield-halved" href="/learn/suppressions/suppressions-page">
+    See which addresses are blocked, why, and for which email
+  </Card>
   <Card title="Bounces" icon="arrow-rotate-left" href="/learn/suppressions/bounces">
     Understanding bounce types and handling strategies
   </Card>
@@ -166,8 +175,5 @@ if (data.type === 'list_unsubscribe' || data.type === 'link_unsubscribe') {
   </Card>
   <Card title="Webhook Events" icon="bell" href="/learn/webhooks/event-types">
     Complete reference for all webhook event types
-  </Card>
-  <Card title="Handling Webhooks" icon="code" href="/learn/webhooks/handling">
-    Best practices for processing webhooks reliably
   </Card>
 </CardGroup>

@@ -74,7 +74,8 @@ Which mechanism applies depends on how the email was sent and on the `options.tr
 | Recipient unsubscribes through the campaign's link | Contact becomes `unsubscribed`. Future campaigns skip them | No effect on the contact | No effect on the contact |
 | Recipient unsubscribes through SparkPost's own unsubscribe handling on an API send | Not applicable | SparkPost can record this on the suppression list as a non-transactional entry | Don't rely on it |
 | Address is on the suppression list as a non-transactional entry | The contact status is what stops campaigns, not this entry | Blocked, per [Suppression Lists](/knowledge-base/fundamentals/suppression-lists) | Not blocked, per the same page |
-| Address is suppressed after a hard bounce or spam complaint | Contact status is what stops campaigns | Rejected, as described in [Suppression Lists](/knowledge-base/fundamentals/suppression-lists) | Rejected, as described in [Suppression Lists](/knowledge-base/fundamentals/suppression-lists) |
+| Address is suppressed after a hard bounce | The contact is marked `bounced` and skipped | Rejected, as described in [Suppression Lists](/knowledge-base/fundamentals/suppression-lists) | Rejected, as described in [Suppression Lists](/knowledge-base/fundamentals/suppression-lists) |
+| Address is suppressed after a spam complaint | The contact is marked `complained` and skipped | Rejected | Not blocked. A complaint stops marketing email only |
 
 <Warning>
   Because `transactional` defaults to `true`, an API send that leaves the option at its default is not held back by unsubscribe suppressions (see [Suppression Lists](/knowledge-base/fundamentals/suppression-lists)), so a recipient who unsubscribed can still receive it. Set `transactional: false` on every marketing-shaped API send.
@@ -127,8 +128,8 @@ See [Topics](/learn/audience/topics) for how topic-targeted campaigns work.
   <Step title="Mirror unsubscribes into your own system">
     Subscribe to the `unsubscribe.list_unsubscribe`, `unsubscribe.link_unsubscribe`, `message.bounce` and `message.spam_complaint` webhooks, and keep your own do-not-email record. See [Complaints & Unsubscribes](/learn/suppressions/complaints-unsubscribes).
   </Step>
-  <Step title="Check a suppressed address with Adamko">
-    There is no Suppressions page. Ask Adamko *"is jane@example.com suppressed?"* to see the reason and date.
+  <Step title="Check a suppressed address">
+    Open the [Suppressions page](/learn/suppressions/suppressions-page) and search for the exact address to see the reason, the type of email that is blocked, and the date. Adamko answers the same question: *"is jane@example.com suppressed?"*
   </Step>
 </Steps>
 
@@ -140,7 +141,7 @@ The way back depends on which system stopped them.
 
 - **Unsubscribed in your Audience:** the recipient can resubscribe from the preferences page, or you can change the status yourself once you have their fresh consent. If you use double opt-in, ask them to confirm again.
 - **Paused:** nothing to do. Sends resume when `paused_until` passes, or the recipient can resume from the preferences page.
-- **On the suppression list:** you cannot remove it yourself. Email [support@lettr.com](mailto:support@lettr.com) with the address and what has changed. Requests are reviewed case by case and aren't guaranteed, and a removal after a spam complaint is unlikely. Details are in [Understanding Suppression Lists](/knowledge-base/fundamentals/suppression-lists#removing-a-suppression).
+- **On the suppression list:** you can see the entry on the [Suppressions page](/learn/suppressions/suppressions-page), but you cannot remove it yourself. Email [support@lettr.com](mailto:support@lettr.com) with the address and what has changed. Requests are reviewed case by case and aren't guaranteed, and a removal after a spam complaint is unlikely. Details are in [Understanding Suppression Lists](/knowledge-base/fundamentals/suppression-lists#removing-a-suppression).
 
 <Tip>
   Re-adding someone who unsubscribed, or who complained, without fresh consent is the quickest way to a complaint. Keep proof of the opt-in. See [Unsubscribe Best Practices](/knowledge-base/compliance/unsubscribe-best-practices).
@@ -158,7 +159,7 @@ The way back depends on which system stopped them.
     Check their status and `paused_until` in the Audience. Campaigns skip anyone not `subscribed`, anyone paused, and anyone who left the targeted topic.
   </Accordion>
   <Accordion title="An API send shows the recipient in rejected">
-    The address is on the suppression list. Ask Adamko why, and see [Delivery Issues](/knowledge-base/troubleshooting/delivery-issues).
+    The address is on the suppression list. Search for it on the [Suppressions page](/learn/suppressions/suppressions-page) to see why, and see [Delivery Issues](/knowledge-base/troubleshooting/delivery-issues).
   </Accordion>
   <Accordion title="A contact looks fine in Audience but you still see bounces">
     Contact status and the suppression list are separate. Clean the contact up, and watch your bounce rate. See [List Hygiene](/knowledge-base/best-practices/list-hygiene).

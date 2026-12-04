@@ -1,0 +1,105 @@
+---
+title: "Suppressions Page"
+description: "Use the Suppressions page in Lettr to see every address your team no longer delivers to, the reason it was blocked, which email it blocks, and since when."
+---
+
+Lettr keeps a suppression list for each team that sends from its own domain. It holds the addresses Lettr no longer delivers to because an email bounced permanently, the recipient marked it as spam, or they unsubscribed. The **Suppressions** page in the sidebar shows that list: one row per address, with the reason, the type of email that is blocked, and the date.
+
+<img src="/images/suppressions-page.png" alt="The Suppressions page in Lettr: a search field labelled Find an exact address, filters for reason and type of email, and a table of five blocked addresses with the columns Address, Reason, Blocks and Since." />
+
+The page answers two questions that the [Events](/learn/events/introduction) page can't answer on its own: is this address blocked right now, and for which email. Events are kept for about 10 days, while an address stays on the suppression list until it is removed.
+
+## What Each Row Shows
+
+| Column | What it tells you |
+|-|-|
+| **Address** | The email address Lettr does not deliver to |
+| **Reason** | Why the address is on the list: `Hard bounce`, `Spam complaint`, `Unsubscribe`, or `Added manually` |
+| **Blocks** | The type of email that is blocked: `Transactional`, `Marketing`, or `Both` |
+| **Since** | The date the address was added |
+
+## Reasons and What They Block
+
+A block does not always stop every email. The **Blocks** column shows its scope, and the scope follows from the reason:
+
+| Reason | When it is added | Blocks |
+|-|-|-|
+| **Hard bounce** | The recipient's mail server rejected an email permanently, for example because the mailbox does not exist (bounce class `10` or `30`) | Both |
+| **Spam complaint** | The recipient reported an email as spam | Marketing |
+| **Unsubscribe** | The recipient unsubscribed from an email sent through the API or SMTP, or their mail server answered with an unsubscribe bounce (class `90`) | Marketing |
+| **Added manually** | The address was added by hand, for example by Lettr support, and not by a delivery event | The type chosen when it was added |
+
+**Transactional** covers email sent through the API or SMTP with `transactional` left at its default of `true`: password resets, receipts, order confirmations. **Marketing** covers campaigns, and API or SMTP sends with `transactional` set to `false`. See [Sending](/learn/sending/introduction) for the option.
+
+So a hard bounce stops all email to the address, because the mailbox is gone. A spam complaint or an unsubscribe stops marketing email only, and a password reset or a receipt still arrives.
+
+<Note>
+  A hard bounce from before December 2, 2026 can show `Transactional` or `Marketing` alone. Until then, a hard bounce blocked only the type of email that bounced.
+</Note>
+
+<Note>
+  A soft bounce, such as a full mailbox or a server that is temporarily down, does not put an address on the list. Lettr retries those deliveries. See [Bounces](/learn/suppressions/bounces).
+</Note>
+
+### Campaign Unsubscribes Are Not on This List
+
+When a recipient unsubscribes from a campaign, Lettr changes the contact's status to `unsubscribed` and does not add the address to the suppression list. Campaigns skip the contact because of that status. To check a campaign unsubscribe, open the contact in your [Audience](/learn/audience/contacts). [Unsubscribes, Pauses and Suppressions](/knowledge-base/fundamentals/unsubscribe-vs-suppression) explains how the two fit together.
+
+## Finding an Address
+
+Enter the complete address in **Find an exact address** and click **Search**. The search matches the whole address only: part of an address or a domain returns nothing.
+
+- **The address is listed.** Lettr rejects every send of the blocked type to it. In an API response, the recipient is counted in `rejected` and no email leaves Lettr. The reason and the date tell you what happened; the bounce or complaint itself is on the [Events](/learn/events/introduction) page if it is recent enough.
+- **The address is not listed.** Nothing on the suppression list is stopping the email. Search for the address on the Events page to follow the delivery, or work through [Delivery Issues](/knowledge-base/troubleshooting/delivery-issues).
+
+Two filters narrow the list when you browse it:
+
+| Filter | Options |
+|-|-|
+| **Reason** | All reasons, Hard bounce, Spam complaint, Unsubscribe, Added manually |
+| **Blocks** | All email, Transactional, Marketing. An address blocked for both appears under either one. |
+
+The list shows 50 addresses at a time. **Next page** loads the following 50 and **First page** returns to the start. **Clear** resets the search and both filters.
+
+A new block can take a minute or two to appear on the page.
+
+## Where the Page Is Linked
+
+- **Contacts.** A contact with the status `bounced` or `complained` shows a line, "Blocked for all email" or "Blocked for marketing" with the date, and a **See suppression** link. The link opens the Suppressions page with the contact's address already searched.
+- **Events.** The **Blocked addresses** link at the top of the Events page opens the list, and **See delivery events** at the bottom of the list leads back.
+- **Adamko.** Ask [Adamko](/learn/ai-assistant/troubleshooting-and-diagnostics) whether an address is suppressed and he reads the same list, then looks into the delivery problem behind it.
+
+## Removing an Address
+
+Removing an address from the list is done by Lettr support. Email [support@lettr.com](mailto:support@lettr.com) with the address, the reason shown on the page, and what has changed, for example a typo that was fixed or a mailbox that works again. Requests are reviewed one by one. A removal after a spam complaint is unlikely, because the recipient told their mailbox provider that they don't want the email.
+
+After a removal, Lettr delivers to the address again. If it hard bounces again, it goes back on the list.
+
+<Warning>
+  Ask for a removal only when you have confirmed that the mailbox works and the recipient wants your email. Sending to an address that bounces again harms your sender reputation.
+</Warning>
+
+## Who Can Open It
+
+Every member of a team can open the Suppressions page, whatever their [role](/learn/settings/teams#team-roles), and it is included in every plan. Each team has its own list, so an address blocked for one team is not blocked for another.
+
+A team that still sends from the shared sandbox has no suppression list of its own yet. The page says so, and the list appears once the team sends from its own verified [sending domain](/learn/domains/sending-domains).
+
+There is no API endpoint for the suppression list. To keep your own records in step, subscribe to the bounce, complaint and unsubscribe [webhook events](/learn/webhooks/event-types).
+
+## Related Topics
+
+<CardGroup cols={2}>
+  <Card title="Bounces" icon="arrow-rotate-left" href="/learn/suppressions/bounces">
+    Hard and soft bounces, bounce classes, and which ones block an address
+  </Card>
+  <Card title="Complaints & Unsubscribes" icon="ban" href="/learn/suppressions/complaints-unsubscribes">
+    How spam complaints and opt-outs are recorded
+  </Card>
+  <Card title="Unsubscribes, Pauses and Suppressions" icon="envelope" href="/knowledge-base/fundamentals/unsubscribe-vs-suppression">
+    What stops which email, in the audience and on the suppression list
+  </Card>
+  <Card title="Email Events" icon="calendar-days" href="/learn/events/introduction">
+    Follow a single email from injection to delivery, bounce or complaint
+  </Card>
+</CardGroup>

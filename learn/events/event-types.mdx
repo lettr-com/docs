@@ -45,7 +45,7 @@ Sometimes an out-of-band report arrives without the information needed to link i
 Expand **Technical details** to see whatever the report included: the **Return address (envelope sender)**, the **Reported code**, the **Bounce classification code**, and the raw **Server response**, plus the **Event ID**. The return address is a technical address used to route reports back to the sending service; it can use your registered domain and is different from the sender shown to the recipient.
 
 <Warning>
-  Hard bounces automatically add the recipient address to your [suppression list](/learn/suppressions/bounces). Continuing to send to hard-bounced addresses harms your sender reputation and can result in your account being suspended.
+  Hard bounces automatically add the recipient address to your [suppression list](/learn/suppressions/bounces), where it is blocked for all email. The [Suppressions page](/learn/suppressions/suppressions-page) lists every blocked address. Continuing to send to hard-bounced addresses harms your sender reputation and can result in your account being suspended.
 </Warning>
 
 ## Rejection and Failure Events
@@ -75,7 +75,7 @@ For API sends the unsubscribe can be recorded on your suppression list; for camp
 
 ## Complaint Events
 
-**Spam** (red) — The recipient reported your email as spam. This is one of the most damaging events for your sender reputation. A complaint rate above 0.1% can trigger filtering at major providers. When this event appears, the recipient is immediately suppressed. Review your sending practices and content if you see complaint events appearing regularly.
+**Spam** (red) — The recipient reported your email as spam. This is one of the most damaging events for your sender reputation. A complaint rate above 0.1% can trigger filtering at major providers. When this event appears, the recipient is immediately suppressed for marketing email and listed on the [Suppressions page](/learn/suppressions/suppressions-page). Review your sending practices and content if you see complaint events appearing regularly.
 
 ---
 

@@ -72,7 +72,7 @@ If you see **Bounced**, look at the Recipient section to identify the domain and
 
 If the email was **delivered but looks wrong** — a blank where a value should be, or a button that isn't clickable — the event timeline won't explain it, because delivery succeeded. Check the template instead: a blank value means a merge tag wasn't supplied or its name didn't match exactly (names are case-sensitive), a dead button usually means a merge tag was used as the whole URL ([Links and URLs](/learn/templates/template-language#links-and-urls)), and missing content usually means the version you edited isn't published ([Saving vs. Publishing](/learn/templates/versions#saving-vs-publishing)).
 
-If you see **Spam** in the timeline, the recipient actively reported the email. Check the content and sending practices associated with this message, and review your [suppression list](/learn/suppressions/complaints-unsubscribes) to confirm the address has been suppressed.
+If you see **Spam** in the timeline, the recipient actively reported the email. Check the content and sending practices associated with this message, and search for the address on the [Suppressions page](/learn/suppressions/suppressions-page) to confirm it has been suppressed for marketing email.
 
 <CardGroup cols={2}>
   <Card title="Event Types" icon="tag" href="/learn/events/event-types">
