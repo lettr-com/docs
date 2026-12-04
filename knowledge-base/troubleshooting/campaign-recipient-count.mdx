@@ -108,7 +108,7 @@ The reverse also holds. Unsubscribing a contact in Lettr's audience updates only
   In practice the two usually line up: a hard bounce or spam complaint normally also turns the contact into `bounced` or `complained`, which removes them at step 1. The mismatch shows up for older contacts, imported lists, or addresses that were suppressed through other sending (for example, transactional email to the same address).
 </Info>
 
-**How to check:** open the Events page and search for the address. Ask [Adamko](/learn/ai-assistant/troubleshooting-and-diagnostics) *"is jane@acme.com suppressed?"* to see whether the address is on the suppression list and why. Lettr has no separate Suppressions page in the app.
+**How to check:** open the [Suppressions page](/learn/suppressions/suppressions-page) and search for the exact address to see whether it is on the suppression list, why, and for which email. A contact marked `bounced` or `complained` links to its entry from the contact page. [Adamko](/learn/ai-assistant/troubleshooting-and-diagnostics) answers the same question: *"is jane@acme.com suppressed?"*
 
 <Warning>
   Don't try to push a suppressed address through by re-sending. A suppressed address was added because earlier mail failed permanently, or the person complained or opted out. Fix the cause (a typo, a closed mailbox, a lost consent) rather than the symptom.
@@ -129,7 +129,7 @@ The reverse also holds. Unsubscribing a contact in Lettr's audience updates only
     The Audience step of the campaign builder shows a live recipient estimate using the same resolution logic as a real send. An estimate lower than expected means the reason is one of causes 1 to 3.
   </Step>
   <Step title="Look up specific missing contacts">
-    For a named contact, open their record and check status, **Paused** badge and topics. If all three are fine, search Events for the address and check for suppression.
+    For a named contact, open their record and check status, **Paused** badge and topics. If all three are fine, search for the address on the [Suppressions page](/learn/suppressions/suppressions-page).
   </Step>
 </Steps>
 

@@ -18,7 +18,7 @@ When emails are not reaching your recipients, work through the steps below to id
     Open the [Domains page](https://app.lettr.com/domains) in the Lettr dashboard. Your sending domain must show a status of **approved** and all DNS records must be **valid**. If anything shows `pending`, `unverified`, or `invalid`, resolve that first.
   </Step>
   <Step title="Check the suppression list">
-    Ask [Adamko](/learn/ai-assistant/troubleshooting-and-diagnostics) whether the recipient address is suppressed, or search for it on the **Events** page and look for an earlier bounce or spam complaint. If the address is suppressed, Lettr will not attempt delivery.
+    Search for the recipient address on the [Suppressions page](/learn/suppressions/suppressions-page), or ask [Adamko](/learn/ai-assistant/troubleshooting-and-diagnostics) whether it is suppressed. The page shows the reason, the date, and whether the block covers transactional email, marketing email, or both. Lettr does not attempt delivery of a blocked type of email.
   </Step>
   <Step title="Check the email status">
     Go to **Events** in the dashboard and search for the recipient address. The event history and any error details will tell you whether the email was accepted, delivered, bounced, or failed to send.
@@ -61,9 +61,9 @@ When emails are not reaching your recipients, work through the steps below to id
   </Accordion>
 
   <Accordion title="Recipient Suppressed">
-    If a recipient hard-bounced or filed a spam complaint, the address is added to your suppression list, and later sends to it are rejected and counted in the `rejected` total of the API response. Unsubscribes work differently: a campaign unsubscribe only changes the contact's status, and an unsubscribe entry on the suppression list only blocks sends with `transactional: false`. See [Unsubscribes, Pauses and Suppressions](/knowledge-base/fundamentals/unsubscribe-vs-suppression).
+    If a recipient hard-bounced, the address is added to your suppression list for all email, and later sends to it are rejected and counted in the `rejected` total of the API response. A spam complaint blocks marketing email only, so transactional email still goes out. Unsubscribes work differently: a campaign unsubscribe only changes the contact's status, and an unsubscribe entry on the suppression list only blocks sends with `transactional: false`. See [Unsubscribes, Pauses and Suppressions](/knowledge-base/fundamentals/unsubscribe-vs-suppression).
 
-    There is no suppressions page in the dashboard and no API endpoint for suppressions. To check an address, ask [Adamko](/learn/ai-assistant/troubleshooting-and-diagnostics) *"is jane@acme.com suppressed?"*, and he reports why and when it was suppressed. A suppression can't be lifted from the dashboard or API. If the original reason no longer applies (the recipient re-opted in, or you fixed the cause of a hard bounce and confirmed the mailbox is valid), email [support@lettr.com](mailto:support@lettr.com) with the address and what has changed. Removal is reviewed case by case and is unlikely for spam complaints.
+    To check an address, search for it on the [Suppressions page](/learn/suppressions/suppressions-page), which shows why and when it was suppressed and which email is blocked. [Adamko](/learn/ai-assistant/troubleshooting-and-diagnostics) answers the same question: *"is jane@acme.com suppressed?"* There is no API endpoint for suppressions, and a suppression can't be lifted from the dashboard or API. If the original reason no longer applies (the recipient re-opted in, or you fixed the cause of a hard bounce and confirmed the mailbox is valid), email [support@lettr.com](mailto:support@lettr.com) with the address and what has changed. Removal is reviewed case by case and is unlikely for spam complaints.
 
     <Warning>
       Repeatedly sending to addresses that have hard-bounced damages your sender reputation. Only ask for a suppression to be lifted if you have confirmed the mailbox is valid again.

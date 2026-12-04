@@ -19,6 +19,8 @@ Every contact has exactly one of five statuses. The status determines whether th
 | `complained` | The contact marked one of your emails as spam. Excluded from campaigns. |
 | `unverified` | The contact was created through [double opt-in](/learn/audience/double-opt-in) and hasn't confirmed yet. Excluded from campaigns until they click their confirmation link. |
 
+A contact marked `bounced` or `complained` shows what is blocked and since when ("Blocked for all email" after a hard bounce, "Blocked for marketing" after a spam complaint), with a **See suppression** link to the address's entry on the [Suppressions page](/learn/suppressions/suppressions-page).
+
 <Warning>
   Only contacts with status `subscribed` are eligible to receive campaigns. Lettr applies this filter automatically when a campaign is sent — you don't need to manage suppression manually.
 </Warning>

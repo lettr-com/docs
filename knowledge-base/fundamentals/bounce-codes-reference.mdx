@@ -152,7 +152,7 @@ Lettr assigns every bounce a numeric **bounce class** that appears on the **Even
 | `70` | Transient failure | Soft |
 | `90` | Unsubscribe | Hard |
 
-Hard bounce classes (`10`, `30`, `90`) are added to your suppression list automatically. Block classes usually point to reputation or authentication problems rather than a bad address.
+Hard bounce classes (`10`, `30`, `90`) are added to your suppression list automatically, and you can look them up on the [Suppressions page](/learn/suppressions/suppressions-page). Block classes usually point to reputation or authentication problems rather than a bad address.
 
 <Tip>
   Filter by event type on the **Events** page of your dashboard, or read the `bounce_class` field in `message.bounce` webhook events to automate list management in your application. See [Bounces](/learn/suppressions/bounces) for the full list of classes.

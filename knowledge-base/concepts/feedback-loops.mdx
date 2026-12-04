@@ -25,7 +25,7 @@ Feedback loops are one of the most important signals in email deliverability. Th
   </Step>
 
   <Step title="ESP Processes the Complaint">
-    Lettr receives the complaint, identifies the original message and recipient, and records the event. The recipient is automatically added to the suppression list to prevent further sends. The complaint event is fired to your configured webhooks.
+    Lettr receives the complaint, identifies the original message and recipient, and records the event. The recipient is automatically added to the suppression list to prevent further marketing sends. The complaint event is fired to your configured webhooks.
   </Step>
 
   <Step title="Sender Takes Action">
@@ -59,7 +59,7 @@ Lettr is enrolled in feedback loop programs with major mailbox providers. When a
 
 ### Automatic Suppression
 
-When a recipient files a spam complaint, Lettr immediately adds their address to your account's suppression list. This prevents your application from sending further emails to that address, even if your application explicitly requests it.
+When a recipient files a spam complaint, Lettr immediately adds their address to your account's suppression list. This prevents your application from sending further marketing emails to that address, even if your application explicitly requests it. Transactional email, such as a password reset, is not blocked by a complaint. The entry is listed on the [Suppressions page](/learn/suppressions/suppressions-page).
 
 This automatic suppression is critical for protecting your sending reputation. Continuing to send to recipients who have complained is one of the fastest ways to get your domain or IP blocklisted.
 

@@ -11,7 +11,9 @@ A spam complaint occurs when a recipient clicks "Report Spam" or "Mark as Junk" 
 
 ### Understanding Complaints
 
-When a recipient complains, their email provider sends a feedback report to Lettr. The address is automatically suppressed and you receive a `message.spam_complaint` webhook event.
+When a recipient complains, their email provider sends a feedback report to Lettr. The address is automatically suppressed for marketing email and you receive a `message.spam_complaint` webhook event. Transactional email, such as a password reset or a receipt, still reaches the address, so one click on "Report Spam" does not cut a person off from their account. A contact with that address is marked `complained`, and campaigns skip it.
+
+The address appears on the [Suppressions page](/learn/suppressions/suppressions-page) with the reason `Spam complaint`.
 
 ```json
 [{
@@ -117,7 +119,7 @@ app.post('/webhooks/lettr', express.json(), async (req, res) => {
 
 ## Unsubscribes
 
-Unsubscribes occur when recipients opt out of receiving your emails. Lettr supports two unsubscribe methods, each with its own event type.
+Unsubscribes occur when recipients opt out of receiving your emails. Lettr supports two unsubscribe methods, each with its own event type. An unsubscribe from an API send suppresses the address for marketing email only, and the address appears on the [Suppressions page](/learn/suppressions/suppressions-page) with the reason `Unsubscribe`. An unsubscribe from a campaign updates the contact instead; see [Unsubscribes, Pauses and Suppressions](/knowledge-base/fundamentals/unsubscribe-vs-suppression).
 
 ### List-Unsubscribe
 
@@ -224,7 +226,7 @@ app.post('/webhooks/lettr', express.json(), async (req, res) => {
 
 ## Managing Your Suppression Data
 
-While Lettr automatically suppresses addresses that bounce, complain, or unsubscribe, you should also maintain your own records for several reasons:
+Lettr automatically suppresses addresses that bounce, complain, or unsubscribe, and lists them on the [Suppressions page](/learn/suppressions/suppressions-page). You should also maintain your own records for several reasons:
 
 ### Why Maintain Your Own Records
 
@@ -336,10 +338,10 @@ Subscribe to these events to track all suppression-related activity:
 
 | Event Type | Trigger | Suppression |
 |------------|---------|-------------|
-| `message.bounce` (hard) | Permanent delivery failure | Automatic |
-| `message.spam_complaint` | Spam complaint | Automatic |
-| `unsubscribe.list_unsubscribe` | List-Unsubscribe header | Automatic |
-| `unsubscribe.link_unsubscribe` | Unsubscribe link click | Automatic |
+| `message.bounce` (hard) | Permanent delivery failure | Automatic, all email |
+| `message.spam_complaint` | Spam complaint | Automatic, marketing email |
+| `unsubscribe.list_unsubscribe` | List-Unsubscribe header | Automatic, marketing email |
+| `unsubscribe.link_unsubscribe` | Unsubscribe link click | Automatic, marketing email |
 
 Configure your webhook to receive these events:
 
@@ -356,11 +358,11 @@ const webhookEvents = [
 ## Related Topics
 
 <CardGroup cols={2}>
+  <Card title="Suppressions Page" icon="shield-halved" href="/learn/suppressions/suppressions-page">
+    Check whether an address is blocked, and for which email
+  </Card>
   <Card title="Bounces" icon="arrow-rotate-left" href="/learn/suppressions/bounces">
     Understanding and handling email bounces
-  </Card>
-  <Card title="Webhook Events" icon="bell" href="/learn/webhooks/event-types">
-    Complete reference for all webhook events
   </Card>
   <Card title="Handling Webhooks" icon="code" href="/learn/webhooks/handling">
     Best practices for webhook implementation

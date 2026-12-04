@@ -32,8 +32,8 @@ Addresses can land on your suppression list through several triggers:
 
 | Trigger | Description | Automatic? |
 | --- | --- | --- |
-| **Hard bounce** | The recipient address is permanently undeliverable (e.g., mailbox does not exist). | Yes |
-| **Spam complaint** | The recipient marked your email as spam via their mailbox provider. | Yes |
+| **Hard bounce** | The recipient address is permanently undeliverable (e.g., mailbox does not exist). Blocks all email to the address, transactional and marketing. | Yes |
+| **Spam complaint** | The recipient marked your email as spam via their mailbox provider. Blocks marketing email; transactional email, such as a password reset, still arrives. | Yes |
 | **Unsubscribe** | The recipient clicked an unsubscribe link in an API-sent email or used a list-unsubscribe header. An unsubscribe from a Lettr campaign is different: see the note below. | Yes |
 
 <Note>
@@ -77,19 +77,19 @@ When your application sends an API request targeting a suppressed address, the f
 
 ## Managing Your Suppression List
 
-Lettr maintains the suppression list for you. There is no Suppressions page in the dashboard and no API endpoint for suppression management.
+Lettr maintains the suppression list for you. You can read it on the Suppressions page in the dashboard. There is no API endpoint for suppression management.
 
 ### Viewing suppressions
 
-Ask [Adamko](/learn/ai-assistant/troubleshooting-and-diagnostics), Lettr's in-app AI assistant, to list your suppressed addresses. Each entry shows the email address, the reason for suppression, and the date it was added.
+Open **Suppressions** in the sidebar. Each row shows the email address, the reason for suppression, the type of email that is blocked (transactional, marketing, or both), and the date it was added. See [Suppressions Page](/learn/suppressions/suppressions-page) for the details.
 
 ### Searching for specific addresses
 
-Ask Adamko about a single address, for example *"is jane@acme.com suppressed?"*, to check whether it is on your list and why.
+Enter the complete address in the search field on the Suppressions page; it matches exact addresses only. You can also ask [Adamko](/learn/ai-assistant/troubleshooting-and-diagnostics), Lettr's in-app AI assistant, about a single address, for example *"is jane@acme.com suppressed?"*, to check whether it is on your list and why.
 
 ### Removing a suppression
 
-There is no dashboard page or API endpoint for removing a suppression, so a removal is a request to the Lettr team. Support reviews each request individually and does not guarantee removal.
+You can't remove a suppression yourself from the dashboard or through the API, so a removal is a request to the Lettr team. Support reviews each request individually and does not guarantee removal.
 
 A request makes sense when you can show that the original reason no longer applies, for example:
 
@@ -153,8 +153,8 @@ However, a high volume of suppressed sends can indicate list quality issues. If 
 ## Related Topics
 
 <CardGroup cols={2}>
-  <Card title="Bounces" icon="rotate-exclamation" href="/learn/suppressions/bounces">
-    Learn how Lettr handles hard and soft bounces and when they lead to suppression.
+  <Card title="Suppressions Page" icon="shield-halved" href="/learn/suppressions/suppressions-page">
+    See your team's suppression list in the dashboard: address, reason, blocked email and date.
   </Card>
   <Card title="Complaints & Unsubscribes" icon="flag" href="/learn/suppressions/complaints-unsubscribes">
     Understand how spam complaints and unsubscribe requests are processed.
