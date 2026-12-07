@@ -123,7 +123,7 @@ Each subdomain builds its own sender reputation independently. See [Sending Doma
 
 ### Mark the Stream When You Send
 
-The send API has an `options.transactional` flag, which defaults to `true`. Leave it at the default for password resets, receipts and other triggered email. Set it to `false` for marketing-style sends. Lettr adds `List-Unsubscribe` and `List-Unsubscribe-Post` headers only to campaigns. For API sends with `transactional: false`, Lettr does not add them itself, so check the headers of a delivered message and add your own unsubscribe mechanism where the law requires one.
+The send API has an `options.transactional` flag, which defaults to `true`. Leave it at the default for password resets, receipts and other triggered email. Set it to `false` for marketing-style sends. Campaigns and API sends with `transactional: false` get `List-Unsubscribe` and `List-Unsubscribe-Post` headers automatically; sends with `transactional: true` don't. Add a visible unsubscribe link to the body where the law requires one.
 
 A password reset leaves the flag at its default:
 
@@ -225,7 +225,7 @@ The two most common frameworks treat transactional and marketing email different
   </Accordion>
 
   <Accordion title="Always include an unsubscribe mechanism in marketing emails">
-    Every marketing email must have a clear, functional unsubscribe link. Lettr adds `List-Unsubscribe` and `List-Unsubscribe-Post` (one-click) headers to campaigns automatically. For API sends with `transactional: false` it does not add them itself, so check a delivered message's headers. Making it easy to unsubscribe reduces spam complaints, which protects your reputation far more than retaining a disengaged subscriber.
+    Every marketing email must have a clear, functional unsubscribe link. Lettr adds `List-Unsubscribe` and `List-Unsubscribe-Post` (one-click) headers to campaigns automatically. API sends with `transactional: false` get them too. Making it easy to unsubscribe reduces spam complaints, which protects your reputation far more than retaining a disengaged subscriber.
   </Accordion>
 
   <Accordion title="Keep transactional emails focused and fast">
