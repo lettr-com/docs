@@ -161,6 +161,8 @@ The `headers` field lets you add custom email headers to your message. Pass an o
   The following headers are **blocked** and cannot be set via the `headers` field — Lettr manages them automatically:
 
   `From`, `To`, `Cc`, `Bcc`, `Reply-To`, `Subject`, `Date`, `Message-ID`, `MIME-Version`, `Content-Type`, `Content-Transfer-Encoding`, `DKIM-Signature`, `Return-Path`, `Received`, `List-Unsubscribe`, `List-Unsubscribe-Post`
+
+  Sends with `options.transactional: false` get one-click `List-Unsubscribe` and `List-Unsubscribe-Post` headers automatically. Sends with `transactional: true` (the default) get neither.
 </Warning>
 
 ## API Endpoints

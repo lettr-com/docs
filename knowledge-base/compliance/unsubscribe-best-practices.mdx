@@ -32,7 +32,7 @@ Google and Yahoo enforce one-click unsubscribe for bulk senders. Messages that l
 | Apple Mail | Yes |
 | Microsoft Outlook | Yes |
 
-Lettr automatically adds the `List-Unsubscribe` and `List-Unsubscribe-Post` headers to every campaign. For API sends with `transactional: false`, Lettr does not add them itself, so check the headers of a delivered message. These two headers can't be set through the API's `headers` field.
+Lettr automatically adds the `List-Unsubscribe` and `List-Unsubscribe-Post` headers to every campaign. API sends with `transactional: false` get both headers too: the delivery infrastructure adds a `List-Unsubscribe` header with a one-click HTTPS URL and a `mailto:` address, plus `List-Unsubscribe-Post: List-Unsubscribe=One-Click`, and the DKIM signature covers both. These two headers can't be set through the API's `headers` field.
 
 ---
 

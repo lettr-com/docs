@@ -106,7 +106,7 @@ If the command returns nothing, the record is missing. Add it and see [DMARC](/l
 Microsoft lists a functional unsubscribe link as a hygiene recommendation. In Lettr, outgoing mail falls into three groups:
 
 - **Campaigns**: every campaign email carries the `List-Unsubscribe` header and the `List-Unsubscribe-Post: List-Unsubscribe=One-Click` header. Lettr adds them automatically.
-- **API sends with transactional set to false**: Lettr's own code does not add these headers to API sends. It passes `options.transactional` through to the sending infrastructure, and the default is `true`. To rely on unsubscribe headers for an API send, check the headers of a delivered test message instead of assuming they are present.
+- **API sends with transactional set to false**: the delivery infrastructure adds both headers, with a one-click HTTPS URL and a `mailto:` address. The default for `options.transactional` is `true`, so a marketing send has to set it to `false` to get them.
 - **Transactional API sends**: these don't get the headers, and they cannot be added by hand either. `List-Unsubscribe` and `List-Unsubscribe-Post` are blocked in the custom `headers` field of the send request.
 
 A marketing send through the API should set `transactional` to `false`, which marks it as non-transactional:

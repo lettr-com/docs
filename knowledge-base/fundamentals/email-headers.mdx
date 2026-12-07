@@ -123,7 +123,7 @@ List-Unsubscribe-Post: List-Unsubscribe=One-Click
 ```
 
 <Note>
-  Lettr automatically adds `List-Unsubscribe` and `List-Unsubscribe-Post` headers to campaign emails. For API sends, including those with `transactional: false`, Lettr does not add them itself, so check the headers of a delivered message. These two headers can't be set through the API. Both headers are strongly recommended for bulk and marketing email.
+  Lettr automatically adds `List-Unsubscribe` and `List-Unsubscribe-Post` headers to campaign emails. API sends with `transactional: false` get them automatically as well; sends with `transactional: true` (the default) don't. These two headers can't be set through the API's `headers` field. Both headers are strongly recommended for bulk and marketing email, so send marketing email with `transactional: false`.
 </Note>
 
 ---
