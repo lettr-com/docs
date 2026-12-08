@@ -33,6 +33,8 @@ A block does not always stop every email. The **Blocks** column shows its scope,
 
 So a hard bounce stops all email to the address, because the mailbox is gone. A spam complaint or an unsubscribe stops marketing email only, and a password reset or a receipt still arrives.
 
+An unsubscribe from an email that had a `List-Id` header stops only marketing email with that same `List-Id`. The page shows it as `Marketing` and doesn't show the list. See [Unsubscribes per Mailing List](/learn/suppressions/complaints-unsubscribes#unsubscribes-per-mailing-list).
+
 <Note>
   A hard bounce from before December 2, 2026 can show `Transactional` or `Marketing` alone. Until then, a hard bounce blocked only the type of email that bounced.
 </Note>
@@ -49,7 +51,7 @@ When a recipient unsubscribes from a campaign, Lettr changes the contact's statu
 
 Enter the complete address in **Find an exact address** and click **Search**. The search matches the whole address only: part of an address or a domain returns nothing.
 
-- **The address is listed.** Lettr rejects every send of the blocked type to it. In an API response, the recipient is counted in `rejected` and no email leaves Lettr. The reason and the date tell you what happened; the bounce or complaint itself is on the [Events](/learn/events/introduction) page if it is recent enough.
+- **The address is listed.** Lettr doesn't deliver any send of the blocked type to it. The API still accepts the send and counts the recipient in `accepted`, then a `message.bounce` event with bounce class `25` and a reason like `recipient address was suppressed due to customer policy` reports the block. The reason and the date tell you what happened; the bounce or complaint itself is on the [Events](/learn/events/introduction) page if it is recent enough.
 - **The address is not listed.** Nothing on the suppression list is stopping the email. Search for the address on the Events page to follow the delivery, or work through [Delivery Issues](/knowledge-base/troubleshooting/delivery-issues).
 
 Two filters narrow the list when you browse it:
@@ -73,7 +75,7 @@ A new block can take a minute or two to appear on the page.
 
 Removing an address from the list is done by Lettr support. Email [support@lettr.com](mailto:support@lettr.com) with the address, the reason shown on the page, and what has changed, for example a typo that was fixed or a mailbox that works again. Requests are reviewed one by one. A removal after a spam complaint is unlikely, because the recipient told their mailbox provider that they don't want the email.
 
-After a removal, Lettr delivers to the address again. If it hard bounces again, it goes back on the list.
+After a removal, Lettr delivers to the address again. If it hard bounces again, it goes back on the list. A removal covers every mailing list at once: an address that unsubscribed from several lists by `List-Id` is cleared for all of them.
 
 <Warning>
   Ask for a removal only when you have confirmed that the mailbox works and the recipient wants your email. Sending to an address that bounces again harms your sender reputation.

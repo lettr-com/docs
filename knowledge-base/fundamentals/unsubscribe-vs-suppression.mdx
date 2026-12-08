@@ -63,7 +63,7 @@ Which mechanism applies depends on how the email was sent and on the `options.tr
 `options.transactional` is a boolean on the [send endpoint](/api-reference/emails/send-email). It **defaults to `true`**. Campaigns are always sent as non-transactional.
 
 - `transactional: true` is for one-to-one, operational email: password resets, receipts, security alerts.
-- `transactional: false` is for marketing-shaped email: newsletters, promotions, announcements. These sends get one-click `List-Unsubscribe` and `List-Unsubscribe-Post` headers automatically, and an unsubscribe through them suppresses the address for marketing email. Add a visible unsubscribe link to the body as well. See [Sending](/learn/sending/introduction#unsubscribe-handling).
+- `transactional: false` is for marketing-shaped email: newsletters, promotions, announcements. These sends get one-click `List-Unsubscribe` and `List-Unsubscribe-Post` headers automatically, and an unsubscribe through them suppresses the address for marketing email, or only for one mailing list when the send has a `List-Id` header (see [Unsubscribes per Mailing List](/learn/suppressions/complaints-unsubscribes#unsubscribes-per-mailing-list)). Add a visible unsubscribe link to the body as well. See [Sending](/learn/sending/introduction#unsubscribe-handling).
 
 ### The Comparison
 
@@ -74,8 +74,8 @@ Which mechanism applies depends on how the email was sent and on the `options.tr
 | Recipient unsubscribes through the campaign's link | Contact becomes `unsubscribed`. Future campaigns skip them | No effect on the contact | No effect on the contact |
 | Recipient unsubscribes from an API send (mail client button or a `data-msys-unsubscribe` link) | Not applicable | Recorded on the suppression list as a non-transactional entry, and an `unsubscribe.*` webhook fires | No `List-Unsubscribe` header is added to these sends |
 | Address is on the suppression list as a non-transactional entry | The contact status is what stops campaigns, not this entry | Blocked, per [Suppression Lists](/knowledge-base/fundamentals/suppression-lists) | Not blocked, per the same page |
-| Address is suppressed after a hard bounce | The contact is marked `bounced` and skipped | Rejected, as described in [Suppression Lists](/knowledge-base/fundamentals/suppression-lists) | Rejected, as described in [Suppression Lists](/knowledge-base/fundamentals/suppression-lists) |
-| Address is suppressed after a spam complaint | The contact is marked `complained` and skipped | Rejected | Not blocked. A complaint stops marketing email only |
+| Address is suppressed after a hard bounce | The contact is marked `bounced` and skipped | Blocked, as described in [Suppression Lists](/knowledge-base/fundamentals/suppression-lists) | Blocked, as described in [Suppression Lists](/knowledge-base/fundamentals/suppression-lists) |
+| Address is suppressed after a spam complaint | The contact is marked `complained` and skipped | Blocked | Not blocked. A complaint stops marketing email only |
 
 <Warning>
   Because `transactional` defaults to `true`, an API send that leaves the option at its default is not held back by unsubscribe suppressions (see [Suppression Lists](/knowledge-base/fundamentals/suppression-lists)), so a recipient who unsubscribed can still receive it. Set `transactional: false` on every marketing-shaped API send.
@@ -91,7 +91,7 @@ Which mechanism applies depends on how the email was sent and on the `options.tr
 |-|-|
 | Campaign `{{unsubscribe_link}}` and the preferences page | Contact status becomes `unsubscribed`, topics are detached, any pause is cleared |
 | One-click unsubscribe from a campaign (mail client button) | Contact status becomes `unsubscribed` immediately, with no preferences page |
-| One-click unsubscribe or a `data-msys-unsubscribe` link on an API send with `transactional: false` | Recorded on the suppression list as a non-transactional entry with the reason `Unsubscribe`, and the `unsubscribe.list_unsubscribe` or `unsubscribe.link_unsubscribe` webhook fires. The contact in your Audience doesn't change |
+| One-click unsubscribe or a `data-msys-unsubscribe` link on an API send with `transactional: false` | Recorded on the suppression list as a non-transactional entry with the reason `Unsubscribe`, for one mailing list when the send had a `List-Id` header, and the `unsubscribe.list_unsubscribe` or `unsubscribe.link_unsubscribe` webhook fires. The contact in your Audience doesn't change |
 | The contact's status is changed in the Audience, via import or the API | Contact status changes. Nothing is added to the suppression list |
 
 The `List-Unsubscribe` header on a campaign points at a signed Lettr URL for that one contact, so a campaign unsubscribe lands on the contact record in Lettr, not on the suppression list.
@@ -158,8 +158,8 @@ The way back depends on which system stopped them.
   <Accordion title="A contact missed a campaign">
     Check their status and `paused_until` in the Audience. Campaigns skip anyone not `subscribed`, anyone paused, and anyone who left the targeted topic.
   </Accordion>
-  <Accordion title="An API send shows the recipient in rejected">
-    The address is on the suppression list. Search for it on the [Suppressions page](/learn/suppressions/suppressions-page) to see why, and see [Delivery Issues](/knowledge-base/troubleshooting/delivery-issues).
+  <Accordion title="An API send was accepted but never delivered">
+    If the `message.bounce` event for it has bounce class `25`, the address is on the suppression list. Search for it on the [Suppressions page](/learn/suppressions/suppressions-page) to see why, and see [Delivery Issues](/knowledge-base/troubleshooting/delivery-issues).
   </Accordion>
   <Accordion title="A contact looks fine in Audience but you still see bounces">
     Contact status and the suppression list are separate. Clean the contact up, and watch your bounce rate. See [List Hygiene](/knowledge-base/best-practices/list-hygiene).

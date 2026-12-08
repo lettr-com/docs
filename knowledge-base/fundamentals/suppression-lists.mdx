@@ -10,7 +10,7 @@ A suppression list is a collection of email addresses that your Lettr account wi
 Think of it as a safety net. Even if your application attempts to send to a problematic address, Lettr intervenes to protect both your sender reputation and the recipient.
 
 <Note>
-  Suppression lists operate at the account level. Every Lettr account has its own suppression list that is automatically maintained based on sending activity.
+  Suppression lists operate at the team level. Every Lettr team has its own suppression list that is automatically maintained based on sending activity. An unsubscribe can be limited to one mailing list with a `List-Id` header; see [Unsubscribes per Mailing List](/learn/suppressions/complaints-unsubscribes#unsubscribes-per-mailing-list).
 </Note>
 
 ---
@@ -62,15 +62,15 @@ When your application sends an API request targeting a suppressed address, the f
     Before the message is queued for delivery, the recipient is checked against your suppression list.
   </Step>
   <Step title="Send blocked">
-    The suppressed recipient is rejected. The email never leaves the Lettr platform and is not delivered to any mail server.
+    The email is not delivered to the suppressed recipient and never reaches a mail server.
   </Step>
-  <Step title="Reported in the response">
-    The recipient is counted in the `rejected` field of the API response instead of `accepted`.
+  <Step title="Reported as a bounce">
+    The API response still counts the recipient in `accepted`. Shortly after, a `message.bounce` event with bounce class `25` reports the block, with a reason like `554 5.7.1 [internal] recipient address was suppressed due to customer policy`.
   </Step>
 </Steps>
 
 <Warning>
-  A request with several recipients still succeeds when some of them are suppressed. Check the `rejected` count in the response to detect blocked recipients.
+  A send to a suppressed address doesn't fail and isn't counted in `rejected`. To detect blocked recipients, subscribe to the `message.bounce` [webhook event](/learn/webhooks/event-types) and look for bounce class `25`, or search for the address on the [Suppressions page](/learn/suppressions/suppressions-page).
 </Warning>
 
 ---
@@ -145,7 +145,7 @@ Suppressed sends are **not** counted as bounces in your Lettr analytics, because
 However, a high volume of suppressed sends can indicate list quality issues. If a significant portion of your sends are being suppressed, it is a signal that your mailing list contains stale or problematic addresses and needs cleanup.
 
 <Note>
-  Watch the `rejected` count in your send responses, or ask Adamko to check sending health, which estimates how many of your contacts are suppressed. A rising suppression rate is an early warning sign that your list hygiene practices need attention.
+  Watch for `message.bounce` events with bounce class `25`, or ask Adamko to check sending health, which estimates how many of your contacts are suppressed. A rising suppression rate is an early warning sign that your list hygiene practices need attention.
 </Note>
 
 ---

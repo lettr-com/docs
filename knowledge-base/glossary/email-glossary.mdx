@@ -651,7 +651,7 @@ A social engineering attack where a fraudulent email impersonates a trusted send
 
 ### Policy Rejection
 
-When an email is rejected by the recipient's mail server due to policy violations rather than technical delivery issues. Policy rejections include: failing DMARC checks, sender IP/domain blocklisting, content filtering rules, or recipient-side anti-spam policies. Unlike hard bounces (invalid address), policy rejections indicate the recipient exists but the server refuses the message based on filtering rules. In Lettr, a `message.policy_rejection` event means the message was rejected by a policy rule before delivery was attempted, for example because the recipient is on your suppression list.
+When an email is rejected by the recipient's mail server due to policy violations rather than technical delivery issues. Policy rejections include: failing DMARC checks, sender IP/domain blocklisting, content filtering rules, or recipient-side anti-spam policies. Unlike hard bounces (invalid address), policy rejections indicate the recipient exists but the server refuses the message based on filtering rules. In Lettr, a `message.policy_rejection` event means the message was rejected by a policy rule before delivery was attempted. A send to an address on your suppression list is reported differently, as a `message.bounce` event with bounce class `25`.
 
 See [Event Types](/learn/events/event-types) and [Bounce Diagnosis](/knowledge-base/troubleshooting/bounce-diagnosis).
 
