@@ -53,7 +53,7 @@ Counters reset automatically at the start of each billing cycle. Per-domain usag
 Lettr reserves quota for the full submitted recipient count *before* handing the message off for delivery, then adjusts the reservation down to the number of recipients actually accepted. Two consequences are worth knowing:
 
 - **Enforcement is all-or-nothing.** If a request would push you past your daily or monthly limit, the *entire* request is rejected and the reservation is rolled back. Lettr does not partially send — it will not deliver to the first few recipients and drop the rest. A 20-recipient send against 15 remaining emails fails completely, leaving all 15 available.
-- **Rejected recipients are refunded.** If some addresses are refused at handoff (for example, suppressed addresses), the reservation is reduced to the accepted count, so you are not charged for them.
+- **Rejected recipients are refunded.** If some addresses are refused at handoff, the reservation is reduced to the accepted count, so you are not charged for them. A suppressed address is not refused at handoff: it is accepted, so it counts toward your quota even though the email isn't delivered.
 
 Because reservation happens up front and atomically, concurrent sends at the limit boundary cannot all slip through — the check and the increment are a single operation.
 

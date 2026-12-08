@@ -113,7 +113,7 @@ The response indicates how many recipients were accepted or rejected:
 ```
 
 <Note>
-  Rejected recipients may be on your suppression list or have invalid email addresses. Look the address up on the [Suppressions page](/learn/suppressions/suppressions-page) and validate addresses before sending.
+  Rejected recipients may have invalid email addresses; validate addresses before sending. A recipient on your suppression list is not rejected: it is counted in `accepted`, then a `message.bounce` event with bounce class `25` reports that it was not delivered. Look the address up on the [Suppressions page](/learn/suppressions/suppressions-page).
 </Note>
 
 ## Best Practices
@@ -129,7 +129,7 @@ The response indicates how many recipients were accepted or rejected:
     Add a delay between batches to stay under the API rate limit of 3 requests per second per team, shared by all your live API keys. For example, sending at most 3 batch requests per second (one request roughly every 350 ms) with 50 recipients each reaches about 150 recipients per second without hitting the limit. A burst above that returns `429`, so retry with backoff. A separate per-IP limit of 2,000 requests per 5 minutes applies on API routes. See [Rate Limits](/knowledge-base/troubleshooting/rate-limits) for details.
   </Accordion>
   <Accordion title="Handle Partial Failures">
-    A batch send can partially succeed — some recipients are accepted while others are rejected (due to suppression or validation). Always check the `accepted` and `rejected` counts in the response and log rejected addresses for investigation rather than silently dropping them.
+    A batch send can partially succeed — some recipients are accepted while others are rejected (for example, because of validation). Always check the `accepted` and `rejected` counts in the response and log rejected addresses for investigation rather than silently dropping them. Suppressed recipients show up later, as `message.bounce` events with bounce class `25`.
   </Accordion>
   <Accordion title="Use Webhooks for Delivery Status">
     With batch sends, polling the API for each email's delivery status is impractical. Set up webhooks to receive `message.delivery`, `message.bounce`, and `engagement.open` events, which let you track outcomes for every recipient asynchronously.

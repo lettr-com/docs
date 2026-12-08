@@ -15,18 +15,18 @@ Addresses can be suppressed for several reasons:
 |--------|-------------|----------------|----------------|
 | **Hard bounce** | Address doesn't exist or is permanently unreachable | Automatically on bounce | Transactional and marketing email |
 | **Spam complaint** | Recipient marked your email as spam | Automatically on complaint | Marketing email |
-| **Unsubscribe** | Recipient opted out via List-Unsubscribe | On unsubscribe from an API send (campaign unsubscribes update the contact instead) | Marketing email |
+| **Unsubscribe** | Recipient opted out via List-Unsubscribe | On unsubscribe from an API send (campaign unsubscribes update the contact instead) | Marketing email, or only one mailing list's email when the send had a `List-Id` header |
 
-Each team has its own suppression list. The [Suppressions page](/learn/suppressions/suppressions-page) in the dashboard shows it: every blocked address with the reason, the type of email that is blocked, and the date.
+Each team has its own suppression list. An unsubscribe can be limited to one mailing list; see [Unsubscribes per Mailing List](/learn/suppressions/complaints-unsubscribes#unsubscribes-per-mailing-list). The [Suppressions page](/learn/suppressions/suppressions-page) in the dashboard shows it: every blocked address with the reason, the type of email that is blocked, and the date.
 
 ## How Suppressions Work
 
 When you send an email through Lettr, the suppression system is involved at multiple stages:
 
-1. **API call**: the app calls the Lettr API to send an email. Lettr forwards the request to the delivery infrastructure, which checks the recipient against the suppression list. If the address is suppressed, the recipient is rejected and included in the `rejected` count of the API response. The email is never sent.
+1. **API call**: the app calls the Lettr API to send an email. Lettr forwards the request to the delivery infrastructure, which checks the recipient against the suppression list. If the address is suppressed, the API still accepts the send and counts the recipient in `accepted`, but the email is never delivered. Shortly after, a `message.bounce` event with bounce class `25` and a reason like `recipient address was suppressed due to customer policy` reports the block.
 2. **Delivery attempt**: if the address is not suppressed, the email is sent to the recipient's mail server.
 3. **Post-delivery event**: if the email hard bounces, the recipient reports spam, or they unsubscribe from an API send, the address is automatically added to the suppression list. A webhook notification is sent for the event.
-4. **Future sends blocked**: any subsequent sends targeting that address are rejected at the suppression check stage, preventing further damage to your sender reputation.
+4. **Future sends blocked**: any subsequent sends targeting that address are stopped at the suppression check stage and reported as class `25` bounces, preventing further damage to your sender reputation.
 
 ## Why Suppressions Matter
 
