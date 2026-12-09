@@ -668,6 +668,9 @@
   "contextual": {
     "options": ["copy", "view", "chatgpt", "claude", "perplexity"]
   },
+  "markdown": {
+    "instructions": "To add Lettr to an app, follow the setup prompt at https://lettr.com/setup-prompt.md: install the official package, send a test email with a sandbox key, then verify a domain. Lettr's hosted MCP server is https://app.lettr.com/mcp (OAuth sign-in or an API key)."
+  },
   "redirects": [
     {
       "source": "/resources/security",
