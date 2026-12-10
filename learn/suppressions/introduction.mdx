@@ -69,7 +69,7 @@ Lettr automatically suppresses addresses when certain events occur:
 An address stays suppressed until it is removed from the list.
 
 <Note>
-  Soft bounces (temporary failures like mailbox full) do not result in immediate suppression. Delivery is retried automatically and the address is only suppressed after repeated failures.
+  Soft bounces (temporary failures like mailbox full) do not result in immediate suppression. Delivery is retried automatically, and soft bounces never add the address to the suppression list.
 </Note>
 
 ## Monitoring Suppressions
