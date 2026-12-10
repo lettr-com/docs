@@ -24,7 +24,7 @@ A soft bounce is a temporary delivery failure. The email may be deliverable if r
 **Examples:** The recipient's mailbox is full, the server is temporarily unavailable, or the message was rate-limited.
 
 <Note>
-  If a soft bounce continues to fail after all retry attempts, Lettr records a final bounce event. Addresses that repeatedly soft bounce over time may eventually be suppressed.
+  If a soft bounce continues to fail after all retry attempts, Lettr records a final bounce event. Soft bounces never add the address to your suppression list, so a later send tries again.
 </Note>
 
 ---
@@ -40,7 +40,7 @@ Every bounce event includes a numeric `bounce_class` that describes the specific
 | `20` | Soft Bounce | Soft | Wait for automatic retry; no immediate action needed |
 | `21` | DNS Failure | Soft | Wait for automatic retry; no immediate action needed |
 | `22` | Mailbox Full | Soft | Wait for automatic retry; no immediate action needed |
-| `25` | Admin Failure | Soft | Review the reason and retry later |
+| `25` | Admin Failure | Admin | Lettr didn't send the email, usually because the address is on your [suppression list](/learn/suppressions/suppressions-page) |
 | `30` | Generic Bounce (no RCPT) | Hard | Remove from your list immediately |
 | `40` | Generic Bounce | Soft | Wait for automatic retry; no immediate action needed |
 | `50` | Mail Block (General) | Block | Investigate the cause with the receiving provider |

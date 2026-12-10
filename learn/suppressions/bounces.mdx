@@ -124,7 +124,7 @@ Lettr uses numeric bounce classes to categorize bounces. These correspond to the
 | `90` | Unsubscribe Bounce | Hard | Recipient unsubscribed via the bounce | Remove from list |
 
 <Note>
-  Hard bounce classes (10, 30, 90) result in automatic suppression. Classes 10 and 30 block all email to the address. Class 90 is an unsubscribe request, so it blocks marketing email only. Soft bounce classes may lead to suppression if delivery continues to fail after retries.
+  Hard bounce classes (10, 30, 90) result in automatic suppression. Classes 10 and 30 block all email to the address. Class 90 is an unsubscribe request, so it blocks marketing email only. Soft bounce classes never add the address to your suppression list: Lettr retries them automatically, and the next send tries again.
 </Note>
 
 ## Handling Bounces
