@@ -72,7 +72,7 @@ SPF has a limit of **10 DNS lookups** per record. Each `include:` statement coun
 Use a public SPF checker to see how many lookups your record uses:
 
 - **[MXToolbox SPF Record Lookup](https://mxtoolbox.com/spf.aspx)** – Enter your domain to see the resolved SPF record and lookup count.
-- **[DMARC Analyzer SPF Lookup](https://www.dmarcanalyzer.com/spf/spf-record-check/)** – Shows lookup chain and warns if you exceed 10.
+- **[SPF Lookup](https://www.suped.com/tools/spf-checker)** – Shows lookup chain and warns if you exceed 10.
 
 If you exceed 10 lookups, you'll need to reduce the number of `include:` statements. Remove any email services you no longer use, and consider an SPF flattening service that resolves `include:` statements into explicit IP addresses, reducing the lookup count while maintaining the same authorization.
 
