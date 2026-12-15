@@ -1,104 +1,123 @@
 ---
 title: Event Types
-description: "A reference of every event type in the Events dashboard, covering delivery, engagement, bounce, and failure stages of an email's lifecycle"
+description: "A reference of every event Lettr records for an email, the word and colour it has on the Events page, and its name in the filter, the API and webhooks."
 ---
 
-The Events dashboard uses color-coded badges to identify what happened at each stage of an email's lifecycle. This page explains what each event type means and how to interpret it when troubleshooting or monitoring your sends.
+Lettr records an event for each thing that happens to an email. On the [Events page](/learn/events/introduction) and on the [message page](/learn/events/message-details), every event shows as one coloured word. This page explains what each of them means and what to do about the ones that signal a problem.
 
-## Delivery Events
+## The Colours
 
-These events track whether your email was successfully handed off to the recipient's mail server.
+The colour says how an event turned out, so a list can be read at a glance:
 
-**Injected** (gray) — The email was accepted by Lettr and queued for processing. This is the first event in any email's lifecycle. If you see an injection event but nothing after it, the email may still be in transit or may have encountered a processing issue downstream.
+| Colour | Events | Meaning |
+|-|-|-|
+| **Green** | `Delivered` | The email arrived |
+| **Amber** | `Delayed` | A temporary problem. Lettr is retrying. |
+| **Red** | `Bounced`, `Rejected`, `Failed`, `Complaint` | The email didn't arrive, or the recipient reported it |
+| **Blue** | `Opened` | The email was opened |
+| **Violet** | `Clicked` | A link was clicked |
+| **Grey** | `Sent`, `Preloaded`, `Auto-reply`, `Unsubscribed` | Neither good nor bad news about the delivery |
 
-**Delivered** (green) — The email was successfully delivered to the recipient's mail server. This is the most positive signal in the pipeline. Keep in mind that delivery confirms the recipient's server accepted the message — it does not guarantee the email landed in the inbox rather than a spam folder.
+## Sending
 
-## Engagement Events
+**Sent** (grey). Lettr accepted the email and started sending it. This is the first event of every email. If nothing follows it, the email is still on its way.
 
-These events indicate that the recipient interacted with your email.
+**Delivered** (green). The recipient's mail server accepted the email. Delivery means the server took the message. It does not tell you whether the email landed in the inbox or in the spam folder.
 
-**Opened** (blue) — The recipient opened the email. Open tracking works by embedding a small invisible image; when the email client loads that image, the open is recorded. Some email clients block images by default or prefetch them automatically, so open rates are an approximation rather than an exact count. Under the hood, Lettr tracks both the initial open and subsequent opens as separate events, but both are displayed as "Opened" in the dashboard.
+## Delays
 
-**AMP Opened** (blue) — Same as Opened, but for emails delivered in AMP format. AMP emails are interactive and may be tracked slightly differently depending on the receiving mail client.
+**Delayed** (amber). The recipient's mail server asked Lettr to try again later, for example because the mailbox is full or the provider is slowing down incoming mail. Lettr retries automatically for up to 72 hours. Most delayed emails are delivered on a later try. One that is not ends as `Bounced`.
 
-**Clicked** (indigo) — The recipient clicked a link in your email. Lettr rewrites links to route through its tracking servers, so every click is recorded along with the specific URL that was clicked. Click data is generally more reliable than open data because it requires deliberate user action.
+## Bounces
 
-**AMP Clicked** (indigo) — Same as Clicked, but for links within an AMP email.
+**Bounced** (red). The email could not be delivered. The row on the message page gives the reason in plain words and what to do next. Two kinds matter for your list:
 
-## Bounce Events
+- **A hard bounce** is permanent: the address doesn't exist. Lettr adds the address to your suppression list and stops sending to it.
+- **A soft bounce** is temporary: the mailbox is full, the email is too large, or the server had a problem. The address stays off the suppression list.
 
-Bounces mean the email could not be delivered. Understanding the difference between bounce types is critical for list health.
+Most bounces come back while the email is being delivered. Some arrive later: the server accepts the email first and reports the failure afterwards. This is an out-of-band bounce. It shows as `Bounced` like any other, and the event type filter lists it separately as `Bounced later`.
 
-**Bounced** (red) — A general bounce event. Check the Message Details view for the specific bounce reason and whether it was a hard or soft bounce. Hard bounces indicate a permanent failure (the address does not exist or the domain rejects your mail), while soft bounces are typically temporary (the mailbox is full, the server is busy).
-
-**Bounced (OOB)** (red) — An out-of-band bounce. These arrive after the initial delivery appeared successful — the receiving server accepted the message initially, then later determined it could not be delivered and sent a separate bounce notification back. Out-of-band bounces are less common but can be harder to diagnose.
-
-**Auto-reply** (blue) — An automatic reply to your email, such as an out-of-office or vacation message, that came back as an out-of-band report. Lettr labels these **Auto-reply** instead of Bounced (OOB) because they don't mean your email failed to deliver.
-
-### Reports that can't be matched to an email
-
-Sometimes an out-of-band report arrives without the information needed to link it to the original message, so its subject, recipient, or sender may show as unavailable. Instead of **View Details**, these rows have a **Show details** button that expands an explanation in place:
-
-- **Mail report received (OOB)** — a mail server sent a report after the original email was sent. It can be a delivery failure or an automatic reply; the **Reported reason** describes what the provider detected.
-- **Automatic reply received** — the provider identified the report as an automatic reply, such as an out-of-office message. This does not mean your email failed to deliver.
-
-Expand **Technical details** to see whatever the report included: the **Return address (envelope sender)**, the **Reported code**, the **Bounce classification code**, and the raw **Server response**, plus the **Event ID**. The return address is a technical address used to route reports back to the sending service; it can use your registered domain and is different from the sender shown to the recipient.
+**Auto-reply** (grey). An out-of-office message or another automatic answer came back. Mail servers send these through the same channel as late bounces, but your email was delivered, so Lettr doesn't count an auto-reply as a problem.
 
 <Warning>
-  Hard bounces automatically add the recipient address to your [suppression list](/learn/suppressions/bounces), where it is blocked for all email. The [Suppressions page](/learn/suppressions/suppressions-page) lists every blocked address. Continuing to send to hard-bounced addresses harms your sender reputation and can result in your account being suspended.
+  A hard bounce adds the recipient's address to your [suppression list](/learn/suppressions/bounces), where it is blocked for all email. The [Suppressions page](/learn/suppressions/suppressions-page) lists every blocked address. Sending to addresses that keep bouncing harms your sender reputation and can get your account suspended.
 </Warning>
 
-## Rejection and Failure Events
+### Reports That Can't Be Matched to an Email
 
-These events occur before the email reaches the recipient's mail server.
+Sometimes a late report arrives without the information needed to link it to the original email, so its subject or recipient shows as unavailable and there is no message page to open. Click such a row on the Events page, or choose **Show details** in its menu, and an explanation unfolds in place:
 
-**Rejected** (orange) — The email was rejected by Lettr's infrastructure or by a policy rule before delivery was attempted. This could be due to content filtering, rate limits, or a configuration issue on your end.
+- **Mail report received (OOB)** means a mail server sent a report after the email was sent. It can be a delivery failure or an automatic reply. The **Reported reason** describes what the provider detected.
+- **Automatic reply received** means the provider identified the report as an automatic reply, such as an out-of-office message. Your email was delivered.
 
-**Generation Rejection** (orange) — Similar to Rejected, but specifically indicates that the message was blocked during the generation phase — the point where the email is assembled and prepared for sending.
+**Technical details** under it holds whatever the report included: the **Return address (envelope sender)**, the **Reported code**, the **Bounce classification code**, the raw **Server response**, and the **Event ID**. The return address is a technical address that routes reports back to the sending service. It can use your registered domain, and it is not the sender your recipient saw.
 
-**Failed** (red) — A generation failure. Something went wrong while preparing the message for delivery. This is typically an infrastructure-level issue rather than something caused by your email content.
+## Rejections and Failures
 
-## Delay Events
+These events mean the email never left Lettr.
 
-**Delayed** (yellow) — Delivery to the recipient's server was temporarily postponed. Lettr will continue retrying automatically. Delays are common with large mail providers that throttle incoming connections. A delayed email will usually resolve on its own — if it does not, it will eventually become a bounce event.
+**Rejected** (red). Lettr did not send the email. In nearly every case the reason is that the recipient's address is on your suppression list, because an earlier email to it bounced or was reported as spam. Remove the address on the [Suppressions page](/learn/suppressions/suppressions-page) only if you know it works again. The event type filter also has `Rejected before sending`, for an email that Lettr refused while putting it together. The message page gives the reason for either.
 
-## Engagement Opt-Out Events
+**Failed** (red). The email could not be built, so nothing was sent. The usual cause is a merge tag or a template that failed for this recipient. Check the data you sent against the template's merge tags. See [Template Language](/learn/templates/template-language).
 
-These events track when recipients opt out of receiving your emails.
+## Engagement
 
-**Unsubscribed** (purple) — The recipient unsubscribed from your emails. This event covers two distinct mechanisms, both displayed as "Unsubscribed" in the dashboard:
+**Opened** (blue). The email was opened. Lettr records an open when the mail app loads a small invisible image in the email. Some mail apps block images and others load them on their own, so opens are an estimate and not an exact count. The event type filter separates `Opened (first time)`, the first open of an email, from `Opened`, which is every open.
 
-- **List-Unsubscribe** — The recipient used the one-click unsubscribe option built into email standards (the List-Unsubscribe header). Most major email clients surface this as a button in the inbox UI.
-- **Link Unsubscribe** — The recipient clicked an unsubscribe link within the email body.
+**Preloaded** (grey). A mail app loaded the images of the email by itself, as Apple Mail does with Mail Privacy Protection. It is recorded as an open, but it doesn't mean a person read the email, so Lettr gives it its own word.
 
-For API sends the unsubscribe can be recorded on your suppression list; for campaigns it updates the contact's status. See [Unsubscribes, Pauses and Suppressions](/knowledge-base/fundamentals/unsubscribe-vs-suppression).
+**Clicked** (violet). The recipient clicked a link in the email. Lettr routes links through its tracking domain, so each click is recorded with the link that was clicked. A click takes a deliberate action, which makes it a more reliable sign than an open that someone read the email.
 
-## Complaint Events
+Opens and clicks in AMP emails are recorded as events of their own and show with the same words.
 
-**Spam** (red) — The recipient reported your email as spam. This is one of the most damaging events for your sender reputation. A complaint rate above 0.1% can trigger filtering at major providers. When this event appears, the recipient is immediately suppressed for marketing email and listed on the [Suppressions page](/learn/suppressions/suppressions-page). Review your sending practices and content if you see complaint events appearing regularly.
+## Unsubscribes
 
----
+**Unsubscribed** (grey). The recipient asked to stop receiving your email. There are three ways this reaches Lettr, and all of them show as `Unsubscribed`:
 
-## Reading Event Badges in the Dashboard
+- **Unsubscribed in their mail app.** The recipient used the unsubscribe button that Gmail, Apple Mail and other mail apps show at the top of an email. It works through the `List-Unsubscribe` header.
+- **Unsubscribed with the link.** The recipient clicked the unsubscribe link in the body of the email.
+- **A report from the mail provider.** The recipient's provider passed the request on as a report after delivery.
 
-The badge color gives you an immediate signal about the nature of the event without needing to read the label:
+For an email sent through the API or SMTP, the unsubscribe can be recorded on your suppression list. For a campaign it changes the contact's status. See [Unsubscribes, Pauses and Suppressions](/knowledge-base/fundamentals/unsubscribe-vs-suppression).
 
-- **Green** — Success (delivered)
-- **Blue / Indigo** — Engagement (opens, clicks) and auto-replies
-- **Yellow** — Temporary issue (deferral)
-- **Orange** — Rejection to investigate
-- **Red** — Serious failure or complaint
-- **Purple** — Recipient opted out
-- **Gray** — Neutral starting point of the email's journey
+## Complaints
+
+**Complaint** (red). The recipient reported your email as spam. Complaints do more damage to a sender's reputation than any other event: a complaint rate above 0.1% can make large providers filter your email. The recipient is suppressed for marketing email at once and listed on the [Suppressions page](/learn/suppressions/suppressions-page). If complaints keep appearing, check that everyone you send to asked for your email.
+
+## Names in the Filter, the API and Webhooks
+
+The page shows one word per event. The event type filter on the Events page, the [API](/api-reference/emails/list-email-events) and [webhooks](/learn/webhooks/event-types) are more precise and tell apart some events that share a word:
+
+| Shown as | In the event type filter | API event type |
+|-|-|-|
+| `Sent` | Sent | `injection` |
+| `Delivered` | Delivered | `delivery` |
+| `Delayed` | Delayed | `delay` |
+| `Bounced` | Bounced | `bounce` |
+| `Bounced`, `Auto-reply` | Bounced later | `out_of_band` |
+| `Rejected` | Rejected | `policy_rejection` |
+| `Rejected` | Rejected before sending | `generation_rejection` |
+| `Failed` | Failed | `generation_failure` |
+| `Complaint` | Complaint | `spam_complaint` |
+| `Opened`, `Preloaded` | Opened | `open` |
+| `Opened`, `Preloaded` | Opened (first time) | `initial_open` |
+| `Clicked` | Clicked | `click` |
+| `Unsubscribed` | Unsubscribed in their mail app | `list_unsubscribe` |
+| `Unsubscribed` | Unsubscribed with the link | `link_unsubscribe` |
+
+The AMP events are `amp_open`, `amp_initial_open` and `amp_click`. Webhooks deliver the same types with a prefix, such as `message.delivery` or `engagement.click`.
 
 <CardGroup cols={2}>
+  <Card title="Email Events" icon="calendar-days" href="/learn/events/introduction">
+    Search and filter the events of every email
+  </Card>
   <Card title="Message Details" icon="mail" href="/learn/events/message-details">
-    How to read the full event timeline for a single message
+    How to read the timeline of a single email
   </Card>
   <Card title="Webhook Event Types" icon="webhook" href="/learn/webhooks/event-types">
-    Complete payload reference for handling these events programmatically
+    Full payload reference for handling these events in your own code
   </Card>
   <Card title="Suppressions" icon="ban" href="/learn/suppressions/introduction">
-    How bounces and complaints automatically update your suppression list
+    How bounces and complaints update your suppression list
   </Card>
 </CardGroup>

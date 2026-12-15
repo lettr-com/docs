@@ -1,90 +1,129 @@
 ---
 title: Message Details
-description: "Read the Message Details page to follow the full event timeline for a single email, from injection through delivery and engagement."
+description: "Read the message page in Lettr to see whether one email arrived, why it failed if it didn't, and every event in its timeline with the details behind it."
 ---
 
-When you click **View Details** on an event in the Events list, you're taken to the Message Details page. This page shows the complete event history for a single email message — every event that occurred from injection through delivery, engagement, or failure — in a two-panel layout.
+The message page shows everything Lettr knows about one email: whether it arrived, how long that took, what the recipient did with it, and, if it failed, why and what to do about it.
 
-## The Event Timeline (Left Panel)
+Open it from the [Events page](/learn/events/introduction) by clicking a row, or by choosing **Open message** in the row's three-dot menu. If you have a message ID, paste it into the search field on the Events page and Lettr opens the email directly.
 
-The left panel lists every event associated with this message in chronological order. Each entry shows a color-coded badge for the event type and the timestamp when it occurred. Click on any event in the list to load its details in the right panel.
+<img src="/images/message-details-page.png" alt="The message page in Lettr for a delivered invoice email: the subject as the heading, a line with Sent, From, To and the outcome Delivered to Gmail in 3s, a timeline with the events Clicked, Opened, Delivered and Sent, and a Details panel with the message ID, the transmission ID and the metadata." />
 
-By default, the most recent event is selected. This means when you first open Message Details, you're looking at the latest thing that happened to the message — which is usually what you want when troubleshooting.
+## The Summary at the Top
 
-If new events occur after you've loaded the page (for example, if you're watching a recently sent email and waiting for a delivery confirmation), click the **Refresh Events** button at the top of the page to reload the timeline without navigating away. If you opened the message from the Events page with **Sandbox** switched on, the details page shows the sandbox email's events and refreshing keeps sandbox mode.
+The heading is the subject line of the email. Under it, one line follows the email from start to finish:
 
-## Message Summary
+| Step | What it shows |
+|-|-|
+| **Sent** | When Lettr accepted the email. Hover over it for the exact time. |
+| **From** | The sender address |
+| **To** | The recipient address. **Every email to this address** opens the Events page filtered to that recipient. |
+| **Outcome** | How it ended, in a sentence |
 
-At the top of the right panel, you'll see a summary card with four key pieces of information about the email:
+The outcome answers the question most people open the page with:
 
-- **From** — The sender address as it appeared in the email, including any display name (e.g., `Acme Team <hello@acme.com>`).
-- **Subject** — The subject line of the email.
-- **To** — The recipient address.
-- **ID** — The message ID, which is a unique identifier assigned to this specific email. You can copy it using the copy button next to it. This ID is useful if you need to reference this message in support tickets or when correlating with other systems.
+| Outcome | What it means |
+|-|-|
+| `Delivered to Gmail in 3s.` | The recipient's mail server accepted the email. A second line adds what the recipient did with it, such as "Opened and clicked "View invoice"." |
+| `Delivered to Gmail after 19 min.` | The email arrived after one or more delays. The line under it says how often it was delayed. |
+| `Not delivered yet.` | The recipient's mail server asked Lettr to try again later. The sentence goes on with the reason. Lettr retries for up to 72 hours. |
+| `Not delivered.` | The email bounced or could not be built. The sentence goes on with the reason, such as "The address doesn't exist." |
+| `Not sent.` | Lettr did not send the email because the address is on your suppression list. |
+| `Delivered, then bounced back.` | The mail server accepted the email and reported a failure afterwards. |
+| `Delivered, then marked as spam.` | The recipient reported the email as spam. |
+| `Sending.` | Lettr accepted the email and nothing else has happened yet. |
 
-## Event Details
+The mail provider is named when Lettr knows it. Otherwise the outcome reads `Delivered in 3s.`
 
-Below the summary, the **Event Details** section shows information specific to the currently selected event in the timeline:
+When an email failed, was delayed, or was marked as spam, an **Ask Adamko why** link appears under the outcome on teams that have Adamko, Lettr's [AI assistant](/learn/ai-assistant/introduction). It opens the assistant with a question about this exact email.
 
-- **Event Type** — The type of event, shown as a color-coded badge (see [Event Types](/learn/events/event-types) for what each one means).
-- **Timestamp** — When the event occurred, in UTC.
-- **Event ID** — A unique identifier for this specific event occurrence.
-- **User Agent** — The email client or system that triggered the event. For open and click events, this is the recipient's email client. For other event types, this field may be empty.
-- **Prefetched** — For open events only. Indicates whether the open was triggered by a mail client prefetching images rather than the recipient actively viewing the email.
-- **Pixel** — For open events only. Shows whether the tracking pixel was placed at the top or bottom of the email.
-- **Geo IP** — The approximate geographic location associated with the IP address that triggered the event. This is derived from IP geolocation and is an approximation.
-- **IP Address** — The IP address from which the event was triggered.
+**Refresh events** at the top right loads the newest events without leaving the page, which helps while you wait for a delivery or an open on an email you just sent.
 
-## Recipient Information
+## What Happened
 
-The **Recipient** section provides details about where the email was routed:
+The **What happened** list holds every event of the email, newest first. Each row has three parts:
 
-- **Mailbox Provider** — The email service provider that operates the recipient's mailbox (e.g., Gmail, Outlook, Yahoo).
-- **Mailbox Provider Region** — The geographic region of the mailbox provider's infrastructure that handled the email.
-- **Routing Domain** — The domain that the email was actually routed to during delivery. This may differ from the recipient's visible domain in some cases.
-- **Recipient Domain** — The domain portion of the recipient's email address.
-- **Recipient Address** — The recipient's email address as it was specified when you sent the email.
-- **Recipient Address (raw)** — The unprocessed recipient address, which may include additional routing information.
-- **Recipient Metadata** — Any custom metadata you attached to this recipient when sending the email via the `metadata` field. See [Metadata](/learn/sending/metadata) for how to attach this information at send time.
+- **The event**, as the same coloured word the Events page uses. [Event Types](/learn/events/event-types) explains each one.
+- **A sentence in plain words**, such as "Gmail accepted it." or "Clicked "View invoice"."
+- **The time.** The small figure in front of it, such as `+3s`, is how long after the previous event this one happened.
+
+Click a row to unfold its details. One row is already open when the page loads: the bounce, the complaint or the delay that decided the outcome. For a delivered email it is the newest event.
+
+### What a Row Unfolds
+
+Every row shows **When**, the exact time in your browser's time zone. The rest depends on the event, and a field is left out when Lettr has no value for it:
+
+| Event | Details |
+|-|-|
+| **Sent** | **From**, the **Size** of the email, and **Sent from IP** |
+| **Delivered** | **Mail provider**, **Time to deliver**, **Connection** (`Encrypted (TLS)` when the email travelled over an encrypted connection), and **Sent from IP** |
+| **Opened**, **Clicked** | **Device**, **Place** and **IP address**. A click also shows the **Link** that was clicked. |
+| **Delayed**, **Bounced** | The reason in plain words and what to do next, the number of **Retries**, and **Sent from IP** |
+| **Rejected**, **Failed** | The reason in plain words and what to do next |
+| **Complaint** | **Reported through**, the service that passed the complaint on |
+
+Two more sections are folded away under the details:
+
+- **Their server's response** holds the receiving server's own words for a bounce or a delay. Its label carries the SMTP code and the bounce class, such as `550 5.1.1 · bounce class 10`. For an email that Lettr did not send, the section is called **The rejection message**.
+- **Raw event** holds the complete event as JSON, with a copy button. Paste it into a support ticket when Lettr support asks for the details of an event.
 
 <Note>
-  Message Details does not show the merge tag values (`substitution_data`) the email was sent with, or the rendered email content. Lettr doesn't store either — merge tag values often contain personal data, so they are used to build the email and then discarded. **Recipient Metadata** is the field to use for anything you want to see here later: pass identifiers such as an order or tournament ID as `metadata` when sending.
+  Opens are a rough signal. Apple Mail loads the images of an email by itself, which Lettr shows as `Preloaded` with the device `Apple Mail Privacy Protection`. Gmail loads images through its own proxy, so the device isn't known and the **Place** is the proxy's, not the reader's. A click is the surer sign that someone read the email.
 </Note>
 
-## Sender Information
+## Details
 
-The **Sender** section shows details about how the email was sent:
+The **Details** panel beside the timeline holds what identifies the email:
 
-- **Sending Domain** — The verified domain that was used to send this email.
-- **Friendly From** — The "From" address as it appeared to the recipient, including the display name.
-- **Sending IP** — The IP address from which Lettr delivered the email to the recipient's mail server.
-- **Message From** — The raw "From" header value in the email.
+| Field | What it shows |
+|-|-|
+| **Sent as** | `Transactional` or `Marketing`, and where the email came from: a campaign (with a link to it), an automation, a sandbox test, or the API or SMTP with its [tag](/learn/sending/tags) |
+| **Message ID** | The ID of this one email. Click it to copy it. It is what the search field on the Events page accepts, and what to quote in a support ticket. |
+| **Transmission ID** | The `request_id` the API returned when the email was sent. Click it to copy it. |
+| **Metadata** | The [metadata](/learn/sending/metadata) sent with the email, one row per key. A nested value shows with a dotted key, such as `cart.items`. |
 
-## Using Message Details for Troubleshooting
+The last line of the panel says how long your plan keeps events and on which day this email's history disappears. See [How Long Events Are Kept](/learn/events/introduction#how-long-events-are-kept).
 
-Message Details is your primary tool for understanding why a specific email did or didn't reach its destination. Here are some common patterns to look for:
+<Note>
+  The message page does not show the merge tag values (`substitution_data`) the email was sent with, or the rendered email. Lettr doesn't store either. Merge tag values often contain personal data, so they are used to build the email and then discarded. **Metadata** is the field for anything you want to see here later: pass identifiers such as an order ID as `metadata` when sending.
+</Note>
 
-If the timeline stops at **Injection** with no subsequent events, the email is likely still being processed or has stalled. Check back after a short time or use the Refresh button.
+## Sandbox Emails
 
-If you see **Delayed** followed eventually by **Delivery**, the message experienced a temporary hiccup but was ultimately delivered successfully. No action is needed.
+An email sent with a [sandbox API key](/learn/api-keys/sandbox) opens the same way, from the Events page with the **Sandbox** switch on or from its message ID. **Sent as** then reads "Sandbox test, sent only to you", and **Refresh events** stays in the sandbox. You can open only the sandbox emails that were delivered to you.
 
-If you see **Bounced**, look at the Recipient section to identify the domain and mailbox provider. If the same domain is bouncing consistently across multiple messages, there may be a domain-level issue or your sending reputation with that provider needs attention.
+## When a Message Can't Be Found
 
-If the email was **delivered but looks wrong** — a blank where a value should be, or a button that isn't clickable — the event timeline won't explain it, because delivery succeeded. Check the template instead: a blank value means a merge tag wasn't supplied or its name didn't match exactly (names are case-sensitive), a dead button usually means a merge tag was used as the whole URL ([Links and URLs](/learn/templates/template-language#links-and-urls)), and missing content usually means the version you edited isn't published ([Saving vs. Publishing](/learn/templates/versions#saving-vs-publishing)).
+If the page says "There are no events for this message.", one of two things is true:
 
-If you see **Spam** in the timeline, the recipient actively reported the email. Check the content and sending practices associated with this message, and search for the address on the [Suppressions page](/learn/suppressions/suppressions-page) to confirm it has been suppressed for marketing email.
+- **The email is older than your plan keeps.** Events are kept for 7 days on Free and 30 days on a paid plan, and the page names the number for your team.
+- **The message ID isn't one of your team's.** Check it for a typo, and check that you are in the team that sent the email.
+
+## Reading the Timeline When Something Went Wrong
+
+The message page is the place to find out why one email did or didn't reach its recipient. A few patterns come up often:
+
+- **Only `Sent`, nothing after it.** The email is still on its way. Click **Refresh events** after a moment.
+- **`Delayed`, then `Delivered`.** The recipient's server asked Lettr to wait and accepted the email on a later try. Nothing needs doing.
+- **`Bounced`.** Open the row. The reason says whether the address doesn't exist, the mailbox is full, or the server blocked the email, and what to do next. If one domain bounces across many emails, the cause is that domain or your reputation with its provider, not the single address.
+- **`Rejected`.** Lettr did not send the email, in most cases because the address is on your suppression list. Open the row for the reason. For a suppressed address, search for it on the [Suppressions page](/learn/suppressions/suppressions-page), and remove it only if you know it works again.
+- **`Complaint`.** The recipient reported the email as spam and no longer gets marketing email from you. Check that everyone you send to asked for your email.
+- **Delivered, but it looks wrong.** A blank where a value should be, or a button that can't be clicked, is not something the timeline can explain, because the delivery succeeded. Check the template: a blank value means a merge tag wasn't supplied or its name didn't match exactly (names are case-sensitive), a dead button usually means a merge tag was used as the whole URL ([Links and URLs](/learn/templates/template-language#links-and-urls)), and missing content usually means the version you edited isn't published ([Saving vs. Publishing](/learn/templates/versions#saving-vs-publishing)).
 
 <CardGroup cols={2}>
-  <Card title="Event Types" icon="tag" href="/learn/events/event-types">
-    What each event type and badge color means
+  <Card title="Email Events" icon="calendar-days" href="/learn/events/introduction">
+    Search and filter the events of every email
   </Card>
-  <Card title="Metadata" icon="tag" href="/learn/sending/metadata">
-    How to attach custom data to emails and recipients
+  <Card title="Event Types" icon="tag" href="/learn/events/event-types">
+    What each event and its colour means
+  </Card>
+  <Card title="Metadata" icon="tags" href="/learn/sending/metadata">
+    How to attach your own data to an email
   </Card>
   <Card title="Suppressions" icon="ban" href="/learn/suppressions/introduction">
     How bounces and complaints affect future sends
   </Card>
   <Card title="Logs" icon="scroll-text" href="/learn/logs/introduction">
-    If you need to investigate the API request that sent this email
+    The API request that sent this email
   </Card>
 </CardGroup>
