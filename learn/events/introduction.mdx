@@ -1,64 +1,145 @@
 ---
 title: "Email Events"
-description: "Use the Events dashboard to track the delivery lifecycle of every email you send, from injection through opens, clicks, and bounces."
+description: "Use the Events page in Lettr to follow each email from sending to delivery, opens, clicks and bounces, with filters and up to 30 days of history."
 ---
 
-Every email you send through Lettr generates a series of events as it moves through the delivery pipeline. The Events page in your dashboard gives you a real-time, chronological view of what happened to each message — from the moment it was injected all the way through delivery, opens, clicks, bounces, or complaints.
+Lettr records an event for each thing that happens to an email you send: it was sent, it was delivered, it was opened, a link in it was clicked, or it bounced. The **Events** page in the sidebar lists those events, newest first, one row per event.
 
-Events are distinct from [Analytics](/learn/analytics/introduction), which shows you aggregate metrics and trends over time. Events are the granular, per-email record. If Analytics tells you "your bounce rate went up yesterday," Events lets you find exactly which messages bounced and why.
+<img src="/images/events-page.png" alt="The Events page in Lettr: a headline that sums up the latest events, a search field labelled Email or message ID, filters for event type, date range and More filters with two filters applied, and a table of six events with the columns Event, Recipient, Subject and When." />
 
-## What You'll See in the Events Dashboard
+Events are the record of single emails, while [Analytics](/learn/analytics/introduction) shows totals and trends over time. Analytics shows that the bounce rate went up; Events shows which emails bounced and why.
 
-When you navigate to **Events** in the sidebar, you'll land on a list of all recent email events for your team. Each row shows the timestamp, the event type (color-coded by category), the email subject, and the recipient and sender addresses. From this list, you can click **View Details** on any row to drill into the full event history for that specific message.
+## What the Page Shows
 
-Events are kept for about 10 days, and the dashboard opens on that whole window. You can narrow the date range with the date picker (it doesn't offer days older than the retained window or days in the future) and narrow results down to a specific recipient by entering their email address in the search field. If a requested range reaches further back than that, the page tells you so ("Events are kept for about 10 days…") and shows results from the oldest retained events onward. The per-page selector lets you display 10, 25, 50, or 100 events at a time, and navigation buttons let you page through results.
+The headline at the top sums up the events on the page in a sentence, for example "In your latest 25 events, 2 failed and 1 needed a retry." Under it are the search field, the filters, and the list.
 
-### Available Filters
-
-| Filter | Notes |
+| Column | What it tells you |
 |-|-|
-| **Date range** | Defaults to the whole retained window (about 10 days) |
-| **Event type** | Show only one type, such as Injected, Delivered, Bounce, or Click — see [Event Types](/learn/events/event-types). The filter stays applied while you page through results and when you switch sandbox mode on or off. |
-| **Recipient email address** | One complete address, matched exactly. Partial addresses and domains don't match. |
+| **Event** | What happened, in one word. Green is `Delivered`, amber is `Delayed`, red is a failure (`Bounced`, `Rejected`, `Failed`, `Complaint`), blue is `Opened` and violet is `Clicked`. `Sent`, `Unsubscribed`, `Preloaded` and `Auto-reply` are grey. |
+| **Recipient** | The address the email was sent to |
+| **Subject** | The subject line of the email |
+| **When** | How long ago it happened, or the date and time for anything older than 12 hours. Hover over it for the exact time. |
 
-Events show what happened to an email, not whether an address is blocked today. For that, follow the **Blocked addresses** link at the top of the Events page: it opens the [Suppressions page](/learn/suppressions/suppressions-page), which lists every address Lettr no longer delivers to for your team, with the reason and the date.
+`Preloaded` is an open recorded when a mail app loaded the images of an email on its own, as Apple Mail does with Mail Privacy Protection, so it doesn't mean a person read the email. `Auto-reply` is an out-of-office or similar automatic answer, and not a failed delivery. [Event Types](/learn/events/event-types) explains every event.
 
-The Events page **cannot** filter by template, subject line, or email content. To find the emails sent from one template, search by the recipient you sent to and narrow the date range to when the send happened; the subject column then identifies the message.
+Click a row to open the email it belongs to, with its full timeline. See [Message Details](/learn/events/message-details). The three-dot menu at the end of a row has the same **Open message** action. On a hard bounce, a spam complaint, or an email that was not sent because the address is blocked, the menu also has **Remove from suppressions**, which opens the [Suppressions page](/learn/suppressions/suppressions-page) on that address.
 
-<Note>
-  Events also don't show the merge tag values (`substitution_data`) an email was sent with. Lettr does not store those values — the API logs record only how many were sent (see [Truncated Fields](/learn/logs/introduction#truncated-fields)). If you need to know later which values a message was sent with, attach the important ones as [metadata](/learn/sending/metadata), which is kept and shown on the Message Details page, or log them in your own application.
-</Note>
+The line above the list shows the date range and the number of matching events, such as `Last 30 days · 38 events`. Two switches sit at the end of the filter row:
 
-<Note>
-  Events are kept for about 10 days. If you need longer-term storage of event data, use [webhooks](/learn/webhooks/introduction) to capture and store events in your own system as they occur.
-</Note>
+- **Group by email** puts the events of one email together, under its newest event, so a send, its delivery and its opens read as one block.
+- **Sandbox** shows the emails sent with a sandbox API key. See [Sandbox Emails](#sandbox-emails).
 
-## Events vs. Webhooks
+Under the list you can move between pages and choose 25, 50, or 100 events per page.
 
-Events and webhooks are two ways to observe the same underlying data. The Events dashboard is for manual investigation — you open it when you want to check on a specific email or understand what happened to a batch of sends. Webhooks are for automation — Lettr pushes event data to your server in real time so your application can react without polling.
+## Finding One Recipient's Emails
 
-For a full reference of event types and their webhook payloads, see [Webhook Event Types](/learn/webhooks/event-types). The event types you see in the Events dashboard correspond directly to the same set of events that webhooks deliver.
+Enter the recipient's full email address in the **Email or message ID** field and click **Search**. The list then shows only the events of emails sent to that address, and the headline says what happened to the latest one: that it arrived and when, that it is waiting for a retry, why it bounced, or that Lettr is blocking the address. For a blocked address, a **Remove from suppressions** button appears next to the headline.
 
-<Tip>
-  There's a third way to explore events: ask an AI assistant. The [remote Lettr MCP server](/learn/mcp/setup) has a `browse_email_events` tool, so a prompt like *"show me all bounces from the last week"* in Claude.ai or ChatGPT queries the same event data without opening the dashboard.
-</Tip>
+The field takes one complete address. Part of an address doesn't match. To see everything sent to one domain, use the **Recipient domain** filter.
 
-## Searching for a Specific Email
-
-If you need to track down what happened to a particular message, enter the recipient's email address in the search field and hit Search. Lettr will return all events associated with emails sent to that address within your selected date range. From there, click **View Details** on the relevant row to see the full timeline of that message, including delivery status, any bounces or deferrals, and engagement like opens and clicks.
+If you have a message ID, paste it into the same field. Lettr opens that email's [Message Details](/learn/events/message-details) page directly. The message ID is listed under **Details** on that page, and a click copies it, so it is an easy way to point a colleague or Lettr support at one exact email.
 
 <Card title="Try it in the app" icon="wand-magic-sparkles" href="https://app.lettr.com/events?guide=eyJ2IjoxLCJzdGVwcyI6W3siYW5jaG9yIjoiZXZlbnRzLnJlY2lwaWVudC1pbnB1dCIsIm1lc3NhZ2UiOiJFbnRlciBhIHJlY2lwaWVudCBlbWFpbCBoZXJlIGFuZCBzZWFyY2ggdG8gc2VlIGV2ZXJ5IGV2ZW50IGZvciBtZXNzYWdlcyBzZW50IHRvIHRoZW0gd2l0aGluIHlvdXIgc2VsZWN0ZWQgZGF0ZSByYW5nZS4ifV0sImRvY3MiOiJodHRwczovL2RvY3MubGV0dHIuY29tL2xlYXJuL2V2ZW50cy9pbnRyb2R1Y3Rpb24ifQ">
   Follow an interactive walkthrough of this guide inside Lettr.
 </Card>
 
-You can also retrieve sent emails programmatically using the emails API:
+## Filters
+
+Three controls sit under the search field: the event type, the date range, and **More filters**.
+
+| Filter | What it matches |
+|-|-|
+| **Event type** | One or more event types. Opens on `All events`. See [Event Types in the Filter](#event-types-in-the-filter). |
+| **Date range** | A preset such as `Last 24 hours` or `Last 7 days`, or your own start and end. Opens on all the days your plan keeps. See [How Long Events Are Kept](#how-long-events-are-kept). |
+| **Sending domain** | The domain the email was sent from, such as `mail.example.com` |
+| **Recipient domain** | The domain of the recipient's address, such as `gmail.com` |
+| **From address** | The full sender address, such as `hello@example.com` |
+| **Tag** | The [tag](/learn/sending/tags) the email was sent with, such as `password-reset` |
+| **Subject contains** | A word or a phrase from the subject line, such as `invoice` |
+
+The last five are in the **More filters** panel. Fill in the ones you need and click **Apply**. Each applied filter then shows as a chip under the filter row, and the **x** on a chip removes that filter. **Clear filters** resets everything, the date range and the Sandbox switch included.
+
+A few rules hold for all of them:
+
+- **Filters combine.** Each filter you add narrows the list further. Sending domain `mail.example.com` with the event type `Bounced` shows only the bounces from that domain.
+- **Several values widen one filter.** Separate them with commas: recipient domain `gmail.com, outlook.com` shows events for either. A filter takes up to 25 values. **Subject contains** takes one phrase.
+- **Capital letters don't matter.** `Invoice` and `invoice` find the same emails.
+- **The filters are part of the page's address.** Copy the URL after a search and whoever opens it, signed in to the same team, sees the same filtered list.
+
+<Note>
+  On a paid plan, **Subject contains** finds the text anywhere in a subject, so `invo` finds "Your invoice is ready". On the Free plan, and with the **Sandbox** switch on, it matches whole words: search for `invoice`.
+</Note>
+
+The Events page has no filter for the template or for the content of an email. To find the emails sent from one template, use the **Tag** filter with the template's slug: an email sent from a template gets the slug as its tag unless the request sets a `tag` of its own. See [Email Tags](/learn/sending/tags#automatic-tags-from-templates).
+
+<Note>
+  Events also don't show the merge tag values (`substitution_data`) an email was sent with. Lettr does not store those values. The API logs record only how many were sent (see [Truncated Fields](/learn/logs/introduction#truncated-fields)). To know later which values a message was sent with, attach the important ones as [metadata](/learn/sending/metadata), which is kept and shown on the Message Details page, or log them in your own application.
+</Note>
+
+### Event Types in the Filter
+
+The event type filter opens a panel with two quick picks on top and every type below them. Each tick applies at once, and the panel stays open so you can pick more.
+
+- **All events** shows every step of every email.
+- **Problems only** shows bounces, rejections, complaints and delays, which is the quickest way to see what went wrong in a period.
+
+| Group | Types |
+|-|-|
+| **Sending** | `Sent`, `Delivered` |
+| **Problems** | `Delayed`, `Bounced`, `Bounced later`, `Rejected`, `Complaint`, `Failed`, `Rejected before sending` |
+| **Engagement** | `Opened`, `Opened (first time)`, `Clicked`, `Unsubscribed in their mail app`, `Unsubscribed with the link`, and the AMP opens and clicks |
+
+Ticking a group's name selects all of its types. `Bounced later` is an out-of-band bounce: the recipient's server accepted the email first and reported the failure afterwards.
+
+## How Long Events Are Kept
+
+How far back the page reaches depends on your team's plan:
+
+| Plan | Events kept |
+|-|-|
+| **Free** | 7 days |
+| **Any paid plan** | 30 days |
+
+The date picker only offers days inside that window, and it hides the presets that reach further back. If a link asks for an older range, the page says so above the list ("Your plan includes the last 30 days of events. Showing results from … onward.") and shows what it has.
+
+The window follows the plan your team is on right now. An upgrade lengthens it from that day on, and a downgrade to Free brings it back to 7 days.
+
+<Note>
+  The 30 days fill in over time. When a team moves to a paid plan, its history starts with the events of about the last 10 days and grows by a day each day until it covers 30. Lettr began keeping 30 days of events in December 2026, so no team's history reaches further back than late November 2026.
+</Note>
+
+The same window applies wherever events are read: on this page, through the API, and through the Lettr MCP server. If you need event data for longer than your plan keeps it, use [webhooks](/learn/webhooks/introduction) to store the events in your own system as they happen.
+
+Events show what happened to an email, not whether an address is blocked today. An address stays blocked long after the bounce that caused it has left the Events page. For that, follow the **Blocked addresses** link at the top of the page: it opens the [Suppressions page](/learn/suppressions/suppressions-page), which lists every address Lettr no longer delivers to for your team, with the reason and the date.
+
+## Sandbox Emails
+
+Emails sent with a [sandbox API key](/learn/api-keys/sandbox) are kept apart from your real sends. Switch on **Sandbox** to see them. The list then shows only the sandbox emails that were delivered to you, the signed-in user, and the filters work the same way. Opening a row shows the sandbox email's timeline.
+
+Sandbox events are kept for up to 10 days on a paid plan and 7 days on Free.
+
+## Events vs. Webhooks
+
+Events and webhooks are two ways to look at the same data. The Events page is for looking something up by hand, such as checking on one email or a batch of sends. [Webhooks](/learn/webhooks/introduction) are for automation: Lettr pushes each event to your server as it happens, so your application can react without asking.
+
+The event types on the Events page are the same ones webhooks deliver. For their payloads, see [Webhook Event Types](/learn/webhooks/event-types).
+
+<Tip>
+  There's a third way to explore events: ask an AI assistant. The [remote Lettr MCP server](/learn/mcp/setup) has a `browse_email_events` tool, so a prompt like *"show me all bounces from the last week"* in Claude.ai or ChatGPT reads the same event data without opening the page.
+</Tip>
+
+## Reading Events Through the API
+
+The same events are available from the API. This request returns the bounces and delays for one recipient:
 
 ```bash
-curl -X GET "https://app.lettr.com/api/emails?recipients=customer@example.com" \
+curl -X GET "https://app.lettr.com/api/emails/events?recipients=customer@example.com&events=bounce,delay" \
   -H "Authorization: Bearer lttr_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
 ```
 
-This returns a list of emails sent to the specified recipient, filtered to injection events only. It does not include the full event history (deliveries, opens, clicks, bounces, etc.) that the Events dashboard shows. See [Email History](/learn/sending/email-history) for full details on the API response structure and query parameters.
+The API takes the event type, the recipient and a date range (`from` and `to`), and reaches as far back as the page does on your plan. The domain, tag and subject filters are on the page only. See [List Email Events](/api-reference/emails/list-email-events) for every parameter and the response.
+
+To list the emails you sent, one entry per email and not one per event, use `GET /api/emails`. See [Email History](/learn/sending/email-history).
 
 ## Next Steps
 
@@ -67,12 +148,18 @@ This returns a list of emails sent to the specified recipient, filtered to injec
     Reference for every event type and what it means
   </Card>
   <Card title="Message Details" icon="mail" href="/learn/events/message-details">
-    How to read the per-message event timeline
+    How to read the timeline of a single email
+  </Card>
+  <Card title="Suppressions Page" icon="ban" href="/learn/suppressions/suppressions-page">
+    Every address Lettr no longer delivers to, and why
   </Card>
   <Card title="Webhook Event Types" icon="webhook" href="/learn/webhooks/event-types">
-    Full payload reference for programmatic event handling
+    Full payload reference for handling events in your own code
+  </Card>
+  <Card title="Email Tags" icon="tags" href="/learn/sending/tags">
+    Label emails when sending so you can filter events by tag
   </Card>
   <Card title="Analytics" icon="chart-bar" href="/learn/analytics/introduction">
-    Aggregate metrics and trends across all your sends
+    Totals and trends across all your sends
   </Card>
 </CardGroup>
