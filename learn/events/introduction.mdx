@@ -3,11 +3,11 @@ title: "Email Events"
 description: "Use the Events page in Lettr to follow each email from sending to delivery, opens, clicks and bounces, with filters and up to 30 days of history."
 ---
 
-Every email you send through Lettr leaves a trail of events: it was sent, it was delivered, it was opened, a link in it was clicked, or it bounced. The **Events** page in the sidebar lists those events, newest first, one row per event.
+Lettr records an event for each thing that happens to an email you send: it was sent, it was delivered, it was opened, a link in it was clicked, or it bounced. The **Events** page in the sidebar lists those events, newest first, one row per event.
 
 <img src="/images/events-page.png" alt="The Events page in Lettr: a headline that sums up the latest events, a search field labelled Email or message ID, filters for event type, date range and More filters with two filters applied, and a table of six events with the columns Event, Recipient, Subject and When." />
 
-Events are the record of single emails. [Analytics](/learn/analytics/introduction) shows totals and trends over time. If Analytics tells you that your bounce rate went up yesterday, Events lets you find the emails that bounced and read why.
+Events are the record of single emails, while [Analytics](/learn/analytics/introduction) shows totals and trends over time. Analytics shows that the bounce rate went up; Events shows which emails bounced and why.
 
 ## What the Page Shows
 
@@ -73,7 +73,7 @@ A few rules hold for all of them:
 The Events page has no filter for the template or for the content of an email. To find the emails sent from one template, use the **Tag** filter with the template's slug: an email sent from a template gets the slug as its tag unless the request sets a `tag` of its own. See [Email Tags](/learn/sending/tags#automatic-tags-from-templates).
 
 <Note>
-  Events also don't show the merge tag values (`substitution_data`) an email was sent with. Lettr does not store those values. The API logs record only how many were sent (see [Truncated Fields](/learn/logs/introduction#truncated-fields)). If you need to know later which values a message was sent with, attach the important ones as [metadata](/learn/sending/metadata), which is kept and shown on the Message Details page, or log them in your own application.
+  Events also don't show the merge tag values (`substitution_data`) an email was sent with. Lettr does not store those values. The API logs record only how many were sent (see [Truncated Fields](/learn/logs/introduction#truncated-fields)). To know later which values a message was sent with, attach the important ones as [metadata](/learn/sending/metadata), which is kept and shown on the Message Details page, or log them in your own application.
 </Note>
 
 ### Event Types in the Filter
@@ -102,7 +102,7 @@ How far back the page reaches depends on your team's plan:
 
 The date picker only offers days inside that window, and it hides the presets that reach further back. If a link asks for an older range, the page says so above the list ("Your plan includes the last 30 days of events. Showing results from … onward.") and shows what it has.
 
-The window follows the plan your team is on right now. After an upgrade the longer history starts to build up at once, and after a downgrade to Free the page shows 7 days again.
+The window follows the plan your team is on right now. An upgrade lengthens it from that day on, and a downgrade to Free brings it back to 7 days.
 
 <Note>
   The 30 days fill in over time. When a team moves to a paid plan, its history starts with the events of about the last 10 days and grows by a day each day until it covers 30. Lettr began keeping 30 days of events in December 2026, so no team's history reaches further back than late November 2026.
@@ -120,7 +120,7 @@ Sandbox events are kept for up to 10 days on a paid plan and 7 days on Free.
 
 ## Events vs. Webhooks
 
-Events and webhooks are two ways to look at the same data. The Events page is for looking something up by hand: you open it to check on one email or to understand what happened to a batch of sends. [Webhooks](/learn/webhooks/introduction) are for automation: Lettr pushes each event to your server as it happens, so your application can react without asking.
+Events and webhooks are two ways to look at the same data. The Events page is for looking something up by hand, such as checking on one email or a batch of sends. [Webhooks](/learn/webhooks/introduction) are for automation: Lettr pushes each event to your server as it happens, so your application can react without asking.
 
 The event types on the Events page are the same ones webhooks deliver. For their payloads, see [Webhook Event Types](/learn/webhooks/event-types).
 
