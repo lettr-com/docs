@@ -234,6 +234,8 @@ Example aggregate report summary:
 | 192.0.2.2 | 50 | Fail | Fail | Quarantine |
 | 192.0.2.3 | 10 | Fail | Fail | Reject |
 
+For further details, see the [DMARC.org specifications index](https://dmarc.org/resources/specification/).
+
 ### Forensic Reports (RUF)
 
 Individual failure reports containing:
@@ -338,6 +340,7 @@ v=DMARC1; p=reject; pct=100; rua=mailto:dmarc@example.com
 
   <Accordion title="Not receiving DMARC reports">
     - Verify the `rua` email address is correct
+    - If `rua` uses another domain, check its [DNS authorization for DMARC reports](https://dmarc.org/2015/08/receiving-dmarc-reports-outside-your-domain/).
     - Check spam folder for reports
     - Allow time for reports to arrive (they are sent daily)
     - Ensure the receiving mailbox can accept XML attachments
