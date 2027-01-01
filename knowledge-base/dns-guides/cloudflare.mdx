@@ -3,13 +3,21 @@ title: "Cloudflare"
 description: "Configure the DNS records Lettr needs in Cloudflare, using automatic Domain Connect setup or manual records for your sending and other domains."
 ---
 
+import DataRegionNote from "/snippets/data-region-note.mdx";
+
 This guide walks you through adding the required DNS records for Lettr using Cloudflare's DNS management. Cloudflare is a web infrastructure and security company that provides DNS hosting, CDN, and DDoS protection for domains managed through its dashboard at [dash.cloudflare.com](https://dash.cloudflare.com).
 
 Because Cloudflare supports the Domain Connect protocol, you have two ways to set up your DNS records: **automatic setup**, which configures everything in one click directly from the Lettr dashboard, or **manual setup**, where you copy each record value into Cloudflare yourself. Automatic setup is the recommended approach — it's faster, eliminates copy-paste errors, and handles all the Cloudflare-specific details (like disabling proxy mode on CNAME records) for you.
 
+<DataRegionNote />
+
 ---
 
 ## Automatic Setup with Domain Connect (Recommended)
+
+<Warning>
+  Automatic setup works for US accounts only for now. For an EU account the button is hidden until Cloudflare serves the EU template. Use the manual setup below. See [Data regions](/learn/domains/data-regions).
+</Warning>
 
 Cloudflare is the first DNS provider to support Lettr's Domain Connect integration, which means you can configure all required DNS records without leaving the Lettr dashboard or touching Cloudflare's DNS settings directly. Instead of manually creating each CNAME, TXT, and MX record, Lettr generates a signed link that tells Cloudflare exactly which records to add. You review the proposed changes on Cloudflare's end, click **Apply**, and the records appear in your DNS zone within seconds.
 
@@ -78,8 +86,9 @@ To create a sending domain in Lettr:
 <Tip>
   Use a subdomain (e.g. `mailing.company.com`) instead of the root domain (`company.com`). A subdomain provides proper
   reputation segmentation and is required if you also plan to receive emails with Lettr. If you do use the root domain,
-  Lettr asks for an SPF TXT record (`v=spf1 include:_spf.sparkpostmail.com ~all`, or your existing SPF record with
-  `include:_spf.sparkpostmail.com` added) instead of the CNAME record below.
+  Lettr asks for an SPF TXT record instead of the CNAME record below: `v=spf1 include:_spf.eu.sparkpostmail.com ~all`
+  (EU) or `v=spf1 include:_spf.sparkpostmail.com ~all` (US). If the domain already has an SPF record, add that
+  `include:` to it.
 </Tip>
 
 Click your new domain in the Sending Domains list.
@@ -115,7 +124,7 @@ This will open the domain details page, where you can manage your DNS records.
 
 ### Add CNAME Record
 
-The CNAME record points your sending domain to `sparkpostmail.com` for bounce handling. Lettr requires it to verify a subdomain. Once it is verified, you can optionally switch on **Use this sending domain as bounce domain** in the domain's **Bounce Domain** card, so bounces use your own domain as the Return-Path.
+The CNAME record points your sending domain to `eu.sparkpostmail.com` (EU) or `sparkpostmail.com` (US) for bounce handling. Lettr requires it to verify a subdomain. Once it is verified, you can optionally switch on **Use this sending domain as bounce domain** in the domain's **Bounce Domain** card, so bounces use your own domain as the Return-Path.
 
 Copy the CNAME values from Lettr to Cloudflare:
 
@@ -225,7 +234,7 @@ Copy the MX values from Lettr to Cloudflare:
 5. Copy the priority number from the end of the **MX Record 1** value in Lettr (`10`) and paste it into the **Priority** field in Cloudflare.
 6. Leave **TTL** set to Auto.
 7. Click **Save**.
-8. Repeat this process for the second (rx2.sparkpostmail.com) and third (rx3.sparkpostmail.com) MX records.
+8. Repeat this process for the second and third MX records (EU: `rx2.eu.sparkpostmail.com` and `rx3.eu.sparkpostmail.com`; US: `rx2.sparkpostmail.com` and `rx3.sparkpostmail.com`).
 
 <Info>
 Omit your domain suffix from the Hostname when pasting into Cloudflare. For example, instead of `inbound.lettr-demo.com`, paste only `inbound`.

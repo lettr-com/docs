@@ -3,6 +3,8 @@ title: "Google Cloud DNS"
 description: "Add the DNS records Lettr needs in Google Cloud DNS to verify your sending, inbound, tracking, and storage domains with DKIM and DMARC."
 ---
 
+import DataRegionNote from "/snippets/data-region-note.mdx";
+
 This guide walks you through adding the required DNS records for Lettr using Google Cloud DNS. Google Cloud DNS is a fast, reliable, and cost-effective domain name system managed through the [Google Cloud Console](https://console.cloud.google.com).
 
 <Info>
@@ -12,9 +14,11 @@ This guide walks you through adding the required DNS records for Lettr using Goo
 
 You will configure a **sending domain** (CNAME, DKIM TXT, and DMARC TXT records) and, optionally, an **inbound domain** (MX records), **tracking domain** (two CNAME records), and **storage domain** (CNAME and two TXT records).
 
+<DataRegionNote />
+
 <Info>
   **Google Cloud DNS requires a trailing period (`.`) on all FQDN values** in the **Canonical name** and **Mail server**
-  fields. For example, enter `sparkpostmail.com.` not `sparkpostmail.com`. The **DNS name** field is different — you
+  fields. For example, enter `eu.sparkpostmail.com.` (EU) or `sparkpostmail.com.` (US), not the same value without the period. The **DNS name** field is different — you
   enter only the subdomain label (e.g. `mailing`), and the console automatically appends the zone's domain and the
   trailing period.
 </Info>
@@ -41,8 +45,9 @@ To create a sending domain in Lettr:
 <Tip>
   Use a subdomain (e.g. `mailing.company.com`) instead of the root domain (`company.com`). A subdomain provides proper
   reputation segmentation and is required if you also plan to receive emails with Lettr. If you do use the root domain,
-  Lettr asks for an SPF TXT record (`v=spf1 include:_spf.sparkpostmail.com ~all`, or your existing SPF record with
-  `include:_spf.sparkpostmail.com` added) instead of the CNAME record below.
+  Lettr asks for an SPF TXT record instead of the CNAME record below: `v=spf1 include:_spf.eu.sparkpostmail.com ~all`
+  (EU) or `v=spf1 include:_spf.sparkpostmail.com ~all` (US). If the domain already has an SPF record, add that
+  `include:` to it.
 </Tip>
 
 Click your new domain in the Sending Domains list. This will display a list of DNS records that need to be configured. Keep this page open — you will need these values soon.
@@ -85,7 +90,7 @@ Log in to the [Google Cloud Console](https://console.cloud.google.com) and navig
 
 ### Add CNAME Record
 
-The CNAME record points your sending domain to `sparkpostmail.com` for bounce handling. Lettr requires it to verify a subdomain. Once it is verified, you can optionally switch on **Use this sending domain as bounce domain** in the domain's **Bounce Domain** card, so bounces use your own domain as the Return-Path.
+The CNAME record points your sending domain to `eu.sparkpostmail.com` (EU) or `sparkpostmail.com` (US) for bounce handling. Lettr requires it to verify a subdomain. Once it is verified, you can optionally switch on **Use this sending domain as bounce domain** in the domain's **Bounce Domain** card, so bounces use your own domain as the Return-Path.
 
 Copy the CNAME values from Lettr to Google Cloud DNS:
 
@@ -93,7 +98,7 @@ Copy the CNAME values from Lettr to Google Cloud DNS:
 2. Set **DNS name** to the **Hostname** from Lettr, omitting your domain suffix. For example, paste only `mailing`.
 3. Set **Resource record type** to **CNAME**.
 4. Set **TTL** to `300` and select **seconds** from the TTL unit dropdown.
-5. Set **Canonical name** to the **Value** from Lettr, with a trailing period. For example, `sparkpostmail.com.`
+5. Set **Canonical name** to the **Value** from Lettr, with a trailing period. For example, `eu.sparkpostmail.com.` (EU) or `sparkpostmail.com.` (US)
 6. Click **Create**.
 
 <Info>
@@ -212,15 +217,15 @@ Copy the MX values from Lettr to Google Cloud DNS:
 2. Set **DNS name** to the **Hostname** from Lettr, omitting your domain suffix. For example, paste only `inbound`.
 3. Set **Resource record type** to **MX**.
 4. Set **TTL** to `300` and select **seconds** from the TTL unit dropdown.
-5. In the first **Priority** field, enter `10`. In the adjacent **Mail server** field, enter `rx1.sparkpostmail.com.` (with trailing period).
-6. Click **Add item** to add a second row. Enter priority `10` and mail server `rx2.sparkpostmail.com.`
-7. Click **Add item** again for a third row. Enter priority `10` and mail server `rx3.sparkpostmail.com.`
+5. In the first **Priority** field, enter `10`. In the adjacent **Mail server** field, enter `rx1.eu.sparkpostmail.com.` (EU) or `rx1.sparkpostmail.com.` (US), with trailing period.
+6. Click **Add item** to add a second row. Enter priority `10` and mail server `rx2.eu.sparkpostmail.com.` (EU) or `rx2.sparkpostmail.com.` (US)
+7. Click **Add item** again for a third row. Enter priority `10` and mail server `rx3.eu.sparkpostmail.com.` (EU) or `rx3.sparkpostmail.com.` (US)
 8. Click **Create**.
 
 <Info>
   Google Cloud DNS automatically appends your zone's domain to the **DNS name** field. Always paste only the subdomain
   portion (e.g. `inbound`, not `inbound.company.com`). The **Mail server** values require a trailing period — add it
-  manually (e.g. `rx1.sparkpostmail.com.`).
+  manually (e.g. `rx1.eu.sparkpostmail.com.` for EU or `rx1.sparkpostmail.com.` for US).
 </Info>
 
 <Warning>
@@ -362,11 +367,12 @@ If you prefer the command line, you can add records using the `gcloud` CLI. Repl
 
 ```bash
 # Add CNAME record for sending domain verification
+# EU host is shown. US accounts: sparkpostmail.com.
 gcloud dns record-sets create mailing.example.com. \
   --zone="my-zone" \
   --type="CNAME" \
   --ttl="300" \
-  --rrdatas="sparkpostmail.com."
+  --rrdatas="eu.sparkpostmail.com."
 
 # Add TXT record for DKIM (split values at 255 characters)
 gcloud dns record-sets create scph0126._domainkey.mailing.example.com. \
@@ -383,11 +389,12 @@ gcloud dns record-sets create _dmarc.mailing.example.com. \
   --rrdatas='"v=DMARC1;p=none;"'
 
 # Add MX records for inbound (all three in one command)
+# EU hosts are shown. US accounts: rx1.sparkpostmail.com., rx2.sparkpostmail.com., rx3.sparkpostmail.com.
 gcloud dns record-sets create inbound.example.com. \
   --zone="my-zone" \
   --type="MX" \
   --ttl="300" \
-  --rrdatas="10 rx1.sparkpostmail.com.","10 rx2.sparkpostmail.com.","10 rx3.sparkpostmail.com."
+  --rrdatas="10 rx1.eu.sparkpostmail.com.","10 rx2.eu.sparkpostmail.com.","10 rx3.eu.sparkpostmail.com."
 ```
 
 ---
@@ -398,7 +405,7 @@ gcloud dns record-sets create inbound.example.com. \
   <Accordion title="Missing Trailing Period">
     Google Cloud DNS requires trailing periods on all FQDN values in the **Canonical name** and **Mail server** fields.
     If a record resolves to the wrong hostname or fails verification, check that each target value ends with a period
-    (e.g. `sparkpostmail.com.` not `sparkpostmail.com`). Open the record set, click **Edit**, and add the trailing
+    (e.g. `eu.sparkpostmail.com.` not `eu.sparkpostmail.com`). Open the record set, click **Edit**, and add the trailing
     period if it is missing.
 
     The **DNS name** field is different — you enter only the subdomain label (e.g. `mailing`), and the console appends

@@ -3,6 +3,8 @@ title: "Letting AI Agents Send Email Safely"
 description: "How to give an AI agent access to Lettr over MCP with a restricted API key, a sandbox rehearsal, IP limits, and idempotent sends."
 ---
 
+import DataRegionNote from "/snippets/data-region-note.mdx";
+
 This guide covers how to give an AI agent access to Lettr over MCP with no more reach than its job needs. The controls are the key's permission level, a sandbox key for rehearsal, IP restrictions and idempotency keys for retries. The last section combines them into one setup.
 
 ---
@@ -81,10 +83,12 @@ After a key's permission level changes, the agent loses the affected tools on it
 
 Before an agent touches real recipients, run it on a sandbox key. Create one under **API Keys** by setting **Type** to **Sandbox**. Sandbox keys start with `lttr_sandbox_`.
 
+<DataRegionNote />
+
 A sandbox key behaves like a live key with its email sends contained:
 
 - **Recipients are replaced.** Every `to`, `cc` and `bcc` address becomes the email address of the user who created the key, whatever the agent asked for.
-- **The sender domain is replaced.** The `from` domain becomes `dev.uselettr.com`, so no verified sending domain is needed.
+- **The sender domain is replaced.** The `from` domain becomes `dev-eu.uselettr.com` (EU) or `dev.uselettr.com` (US), so no verified sending domain is needed.
 - **Most writes are blocked.** On REST, a sandbox key can send email and read, but creating, updating or deleting templates, domains, webhooks and similar resources is refused, and so are SMS and WhatsApp sends. On MCP, any tool that needs a `:write` scope is unavailable to a sandbox key.
 - **Email sends are isolated.** Sandbox email sends use a separate subaccount, do not count toward your sending quota, and do not trigger your webhooks.
 

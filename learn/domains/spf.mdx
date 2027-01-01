@@ -3,6 +3,8 @@ title: SPF Records
 description: "Configure an SPF record that authorizes Lettr to send email for your domain, so receiving servers can verify the sending IP is legitimate"
 ---
 
+import DataRegionNote from "/snippets/data-region-note.mdx";
+
 SPF is an email authentication standard that allows you to specify which mail servers are authorized to send email on behalf of your domain. When an email server receives a message, it can check the SPF record to verify the sender is legitimate.
 
 ## How SPF Works
@@ -45,15 +47,33 @@ The qualifier at the end of your SPF record determines how receiving servers han
 
 ## Merging SPF Records
 
+<DataRegionNote />
+
 You can only have **one SPF record** per domain. If you use multiple email services, merge them into a single record:
 
 ### Example: Lettr + Google Workspace
+
+EU:
+
+```
+v=spf1 include:_spf.eu.sparkpostmail.com include:_spf.google.com ~all
+```
+
+US:
 
 ```
 v=spf1 include:_spf.sparkpostmail.com include:_spf.google.com ~all
 ```
 
 ### Example: Lettr + Microsoft 365 + Mailchimp
+
+EU:
+
+```
+v=spf1 include:_spf.eu.sparkpostmail.com include:spf.protection.outlook.com include:servers.mcsv.net ~all
+```
+
+US:
 
 ```
 v=spf1 include:_spf.sparkpostmail.com include:spf.protection.outlook.com include:servers.mcsv.net ~all
@@ -96,7 +116,7 @@ If SPF verification fails, check the most common causes:
 | SPF not verifying | Ensure TXT record is on root domain, not a subdomain |
 | Multiple SPF records | Merge all services into one TXT record |
 | Too many lookups | Remove unused includes or use SPF flattening |
-| Emails still failing | Check that Lettr's include is present: `include:_spf.sparkpostmail.com` |
+| Emails still failing | Check that Lettr's include is present: `include:_spf.eu.sparkpostmail.com` (EU) or `include:_spf.sparkpostmail.com` (US) |
 
 ## Next Steps
 

@@ -3,9 +3,13 @@ title: "DreamHost"
 description: "Add the DNS records Lettr needs in the DreamHost panel to verify your sending, inbound, tracking, and storage domains with DKIM and DMARC."
 ---
 
+import DataRegionNote from "/snippets/data-region-note.mdx";
+
 This guide walks you through adding the required DNS records for Lettr using DreamHost's DNS management. DreamHost is a web hosting provider that offers DNS hosting for domains registered or managed through its [DreamHost Panel](https://panel.dreamhost.com).
 
 You will configure a **sending domain** (CNAME, DKIM TXT, and DMARC TXT records) and, optionally, an **inbound domain** (MX records), **tracking domain** (two CNAME records), and **storage domain** (CNAME and two TXT records).
+
+<DataRegionNote />
 
 ---
 
@@ -23,8 +27,9 @@ To create a sending domain in Lettr:
 <Tip>
   Use a subdomain (e.g. `mailing.company.com`) instead of the root domain (`company.com`). A subdomain provides proper
   reputation segmentation and is required if you also plan to receive emails with Lettr. If you do use the root domain,
-  Lettr asks for an SPF TXT record (`v=spf1 include:_spf.sparkpostmail.com ~all`, or your existing SPF record with
-  `include:_spf.sparkpostmail.com` added) instead of the CNAME record below.
+  Lettr asks for an SPF TXT record instead of the CNAME record below: `v=spf1 include:_spf.eu.sparkpostmail.com ~all`
+  (EU) or `v=spf1 include:_spf.sparkpostmail.com ~all` (US). If the domain already has an SPF record, add that
+  `include:` to it.
 </Tip>
 
 Click your new domain in the Sending Domains list. This will display a list of DNS records that need to be configured. Keep this page open — you will need these values soon.
@@ -56,7 +61,7 @@ Log in to the [DreamHost Panel](https://panel.dreamhost.com) and navigate to **W
 
 ### Add CNAME Record
 
-The CNAME record points your sending domain to `sparkpostmail.com` for bounce handling. Lettr requires it to verify a subdomain. Once it is verified, you can optionally switch on **Use this sending domain as bounce domain** in the domain's **Bounce Domain** card, so bounces use your own domain as the Return-Path.
+The CNAME record points your sending domain to `eu.sparkpostmail.com` (EU) or `sparkpostmail.com` (US) for bounce handling. Lettr requires it to verify a subdomain. Once it is verified, you can optionally switch on **Use this sending domain as bounce domain** in the domain's **Bounce Domain** card, so bounces use your own domain as the Return-Path.
 
 Copy the CNAME values from Lettr to DreamHost:
 
@@ -150,10 +155,10 @@ Copy the MX values from Lettr to DreamHost:
 1. Click **Add Record** on the DNS Settings page.
 2. Select **MX** as the record type.
 3. Set **Host** to the **Hostname** value from Lettr (without your domain suffix). For example, paste only `inbound`.
-4. Set **Points to** to `rx1.sparkpostmail.com`.
+4. Set **Points to** to `rx1.eu.sparkpostmail.com` (EU) or `rx1.sparkpostmail.com` (US).
 5. Set **Priority** to `10`.
 6. Click **Add Record**.
-7. Repeat this process for the second (`rx2.sparkpostmail.com`) and third (`rx3.sparkpostmail.com`) MX records, each with priority `10`.
+7. Repeat this process for the second and third MX records (EU: `rx2.eu.sparkpostmail.com` and `rx3.eu.sparkpostmail.com`; US: `rx2.sparkpostmail.com` and `rx3.sparkpostmail.com`), each with priority `10`.
 
 <Info>
   DreamHost automatically appends your domain to the Host field. Always paste only the subdomain portion (e.g.

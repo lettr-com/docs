@@ -3,9 +3,13 @@ title: "DigitalOcean"
 description: "Add the DNS records Lettr needs in the DigitalOcean control panel to verify your sending, inbound, tracking, and storage domains with DKIM and DMARC."
 ---
 
+import DataRegionNote from "/snippets/data-region-note.mdx";
+
 This guide walks you through adding the required DNS records for Lettr using DigitalOcean's DNS management. DigitalOcean is a cloud infrastructure provider that offers DNS hosting as part of its platform, managed through the [DigitalOcean Control Panel](https://cloud.digitalocean.com).
 
 You will configure a **sending domain** (CNAME, DKIM TXT, and DMARC TXT records) and, optionally, an **inbound domain** (MX records), **tracking domain** (two CNAME records), and **storage domain** (CNAME and two TXT records).
+
+<DataRegionNote />
 
 ---
 
@@ -24,8 +28,9 @@ To create a sending domain in Lettr:
 <Tip>
   Use a subdomain (e.g. `mailing.company.com`) instead of the root domain (`company.com`). A subdomain provides proper
   reputation segmentation and is required if you also plan to receive emails with Lettr. If you do use the root domain,
-  Lettr asks for an SPF TXT record (`v=spf1 include:_spf.sparkpostmail.com ~all`, or your existing SPF record with
-  `include:_spf.sparkpostmail.com` added) instead of the CNAME record below.
+  Lettr asks for an SPF TXT record instead of the CNAME record below: `v=spf1 include:_spf.eu.sparkpostmail.com ~all`
+  (EU) or `v=spf1 include:_spf.sparkpostmail.com ~all` (US). If the domain already has an SPF record, add that
+  `include:` to it.
 </Tip>
 
 Click your new domain in the Sending Domains list. This will display a list of DNS records that need to be configured. Keep this page open — you will need these values soon.
@@ -56,7 +61,7 @@ Log in to the [DigitalOcean Control Panel](https://cloud.digitalocean.com) and n
 
 ### Add CNAME Record
 
-The CNAME record points your sending domain to `sparkpostmail.com` for bounce handling. Lettr requires it to verify a subdomain. Once it is verified, you can optionally switch on **Use this sending domain as bounce domain** in the domain's **Bounce Domain** card, so bounces use your own domain as the Return-Path.
+The CNAME record points your sending domain to `eu.sparkpostmail.com` (EU) or `sparkpostmail.com` (US) for bounce handling. Lettr requires it to verify a subdomain. Once it is verified, you can optionally switch on **Use this sending domain as bounce domain** in the domain's **Bounce Domain** card, so bounces use your own domain as the Return-Path.
 
 Copy the CNAME values from Lettr to DigitalOcean:
 
@@ -159,7 +164,7 @@ Copy the MX values from Lettr to DigitalOcean:
 5. Set **Priority** to `10`.
 6. Leave **TTL** on 14400 (default).
 7. Click **Create Record**.
-8. Repeat this process for the second (`rx2.sparkpostmail.com`) and third (`rx3.sparkpostmail.com`) MX records.
+8. Repeat this process for the second and third MX records (EU: `rx2.eu.sparkpostmail.com` and `rx3.eu.sparkpostmail.com`; US: `rx2.sparkpostmail.com` and `rx3.sparkpostmail.com`).
 
 <img src="/images/ocean-inbound.png" alt="DigitalOcean DNS record form for adding MX records for inbound mail" />
 

@@ -3,7 +3,11 @@ title: Building a Support Inbox with Inbound Email
 description: "Turn customer emails into tickets with Lettr inbound: set up MX records and a forwarding URL, parse the relay payload, filter spam yourself and reply in-thread."
 ---
 
+import DataRegionNote from "/snippets/data-region-note.mdx";
+
 This guide builds a support inbox on Lettr: customers email an address such as `support@yourcompany.com`, each message reaches your application as a ticket, and agents' answers go back into the same conversation. Inbound email posts each message to your application as JSON and the send API sends the reply, so there is no mail server to run and no IMAP mailbox to poll.
+
+<DataRegionNote />
 
 ---
 
@@ -93,11 +97,11 @@ app.post('/webhooks/inbound', verifyToken, express.json({ limit: '50mb' }), asyn
   <Step title="Add the MX records">
     Add the three MX records the dashboard shows to your DNS. For a subdomain, set the host to `support`.
 
-    | Type | Priority | Value |
-    |-|-|-|
-    | MX | 10 | `rx1.sparkpostmail.com` |
-    | MX | 10 | `rx2.sparkpostmail.com` |
-    | MX | 10 | `rx3.sparkpostmail.com` |
+    | Type | Priority | Value (EU) | Value (US) |
+    |-|-|-|-|
+    | MX | 10 | `rx1.eu.sparkpostmail.com` | `rx1.sparkpostmail.com` |
+    | MX | 10 | `rx2.eu.sparkpostmail.com` | `rx2.sparkpostmail.com` |
+    | MX | 10 | `rx3.eu.sparkpostmail.com` | `rx3.sparkpostmail.com` |
 
     All three are required.
   </Step>

@@ -3,9 +3,13 @@ title: "AWS Route 53"
 description: "Add the DNS records Lettr needs in AWS Route 53 hosted zones to verify your sending, inbound, tracking, and storage domains with DKIM and DMARC."
 ---
 
+import DataRegionNote from "/snippets/data-region-note.mdx";
+
 This guide walks you through adding the required DNS records for Lettr using AWS Route 53. Route 53 is Amazon Web Services' scalable Domain Name System (DNS) web service, managed through the [AWS Management Console](https://console.aws.amazon.com/route53/). Route 53 organizes DNS records into **hosted zones**, where each hosted zone corresponds to a domain.
 
 You will configure a **sending domain** (CNAME, DKIM TXT, and DMARC TXT records) and, optionally, an **inbound domain** (MX records), **tracking domain** (two CNAME records), and **storage domain** (CNAME and two TXT records).
+
+<DataRegionNote />
 
 ---
 
@@ -24,8 +28,9 @@ To create a sending domain in Lettr:
 <Tip>
   Use a subdomain (e.g. `mailing.company.com`) instead of the root domain (`company.com`). A subdomain provides proper
   reputation segmentation and is required if you also plan to receive emails with Lettr. If you do use the root domain,
-  Lettr asks for an SPF TXT record (`v=spf1 include:_spf.sparkpostmail.com ~all`, or your existing SPF record with
-  `include:_spf.sparkpostmail.com` added) instead of the CNAME record below.
+  Lettr asks for an SPF TXT record instead of the CNAME record below: `v=spf1 include:_spf.eu.sparkpostmail.com ~all`
+  (EU) or `v=spf1 include:_spf.sparkpostmail.com ~all` (US). If the domain already has an SPF record, add that
+  `include:` to it.
 </Tip>
 
 Click your new domain in the Sending Domains list. This will display a list of DNS records that need to be configured. Keep this page open — you will need these values soon.
@@ -58,7 +63,7 @@ This will open the Hosted zone details page, where you can manage your DNS recor
 
 ### Add CNAME Record
 
-The CNAME record points your sending domain to `sparkpostmail.com` for bounce handling. Lettr requires it to verify a subdomain. Once it is verified, you can optionally switch on **Use this sending domain as bounce domain** in the domain's **Bounce Domain** card, so bounces use your own domain as the Return-Path.
+The CNAME record points your sending domain to `eu.sparkpostmail.com` (EU) or `sparkpostmail.com` (US) for bounce handling. Lettr requires it to verify a subdomain. Once it is verified, you can optionally switch on **Use this sending domain as bounce domain** in the domain's **Bounce Domain** card, so bounces use your own domain as the Return-Path.
 
 Copy the CNAME values from Lettr to Route 53:
 
@@ -163,7 +168,13 @@ Copy the MX values from Lettr to Route 53:
 1. Click **Create record** in your hosted zone.
 2. Copy the **Hostname** from Lettr and paste it into the **Record name** field in Route 53.
 3. Select **MX** from the **Record type** dropdown.
-4. In the **Value** field, enter all three MX records, each on a separate line, in the format `priority mailserver`. For example:
+4. In the **Value** field, enter all three MX records, each on a separate line, in the format `priority mailserver`. For an EU account:
+   ```
+   10 rx1.eu.sparkpostmail.com
+   10 rx2.eu.sparkpostmail.com
+   10 rx3.eu.sparkpostmail.com
+   ```
+   For a US account:
    ```
    10 rx1.sparkpostmail.com
    10 rx2.sparkpostmail.com

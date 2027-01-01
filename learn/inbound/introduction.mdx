@@ -3,6 +3,8 @@ title: Inbound Introduction
 description: "Receive and process inbound email programmatically with Lettr by configuring an inbound domain that posts each received message to your application as JSON."
 ---
 
+import DataRegionNote from "/snippets/data-region-note.mdx";
+
 Lettr allows you to receive and process incoming emails programmatically. By configuring an inbound domain with a forwarding URL, your application can capture replies to transactional emails, process support requests, parse incoming data, and trigger automated workflows whenever an email arrives.
 
 ## What You Can Build
@@ -53,13 +55,15 @@ The forwarding URL is required and is tested with a `POST` request before the do
 
 ### 2. Configure DNS
 
+<DataRegionNote />
+
 Add the provided MX records to your domain:
 
-| Type | Priority | Value |
-|-|-|-|
-| MX | 10 | `rx1.sparkpostmail.com` |
-| MX | 10 | `rx2.sparkpostmail.com` |
-| MX | 10 | `rx3.sparkpostmail.com` |
+| Type | Priority | Value (EU) | Value (US) |
+|-|-|-|-|
+| MX | 10 | `rx1.eu.sparkpostmail.com` | `rx1.sparkpostmail.com` |
+| MX | 10 | `rx2.eu.sparkpostmail.com` | `rx2.sparkpostmail.com` |
+| MX | 10 | `rx3.eu.sparkpostmail.com` | `rx3.sparkpostmail.com` |
 
 Multiple MX records with equal priority provide load balancing: sending servers distribute email across all three servers. If one is unavailable, the others handle delivery. See the [Setup Guide](/learn/inbound/setup) for DNS propagation details.
 

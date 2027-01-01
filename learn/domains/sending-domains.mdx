@@ -3,6 +3,8 @@ title: Sending Domains
 description: "Configure and verify a sending domain with SPF, DKIM, and DMARC so email providers trust Lettr to send from your From address"
 ---
 
+import DataRegionNote from "/snippets/data-region-note.mdx";
+
 A sending domain is the domain you use in the "From" address of your emails, such as `yourcompany.com` in `hello@yourcompany.com`. Configuring a sending domain allows you to authenticate your emails with SPF, DKIM, and DMARC, which tells email providers that Lettr is authorized to send on your behalf. This authentication is essential for reaching inboxes instead of spam folders, building brand trust, and maintaining a positive sender reputation over time.
 
 ## Why Use a Sending Domain?
@@ -71,6 +73,8 @@ If your team already has the domain, the request returns `409` instead of replac
 
 ## DNS Records Configuration
 
+<DataRegionNote />
+
 After adding your domain, configure these DNS records with your DNS provider:
 
 ### CNAME Record (Domain Verification)
@@ -81,7 +85,10 @@ The CNAME record verifies domain ownership and enables bounce handling.
 |-------|-------|
 | Type | CNAME |
 | Host/Name | `@` (root domain) |
-| Value | `sparkpostmail.com` |
+| Value (EU) | `eu.sparkpostmail.com` |
+| Value (US) | `sparkpostmail.com` |
+
+The value depends on the account's [data region](/learn/domains/data-regions). A record that points at the other region's host fails verification.
 
 ### DKIM Record
 
@@ -381,7 +388,7 @@ curl -X DELETE https://app.lettr.com/api/domains/example.com \
   </Accordion>
 
   <Accordion title="CNAME verification failing">
-    - Ensure the CNAME record points to `sparkpostmail.com`
+    - Ensure the CNAME record points to `eu.sparkpostmail.com` (EU) or `sparkpostmail.com` (US)
     - The CNAME should be set on your root domain
     - Some DNS providers don't allow CNAME on root domains - contact support for alternatives
   </Accordion>

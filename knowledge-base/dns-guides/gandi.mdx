@@ -3,9 +3,13 @@ title: "Gandi DNS Setup"
 description: "Add the DNS records Lettr needs in the Gandi LiveDNS interface to verify your sending, inbound, tracking, and storage domains with DKIM and DMARC."
 ---
 
+import DataRegionNote from "/snippets/data-region-note.mdx";
+
 This guide walks you through adding the required DNS records for Lettr using Gandi's DNS management. Gandi is a domain registrar that offers DNS hosting through its [LiveDNS interface](https://admin.gandi.net).
 
 You will configure a **sending domain** (CNAME, DKIM TXT, and DMARC TXT records) and, optionally, an **inbound domain** (MX records), **tracking domain** (two CNAME records), and **storage domain** (CNAME and two TXT records).
+
+<DataRegionNote />
 
 ---
 
@@ -23,8 +27,9 @@ To create a sending domain in Lettr:
 <Tip>
   Use a subdomain (e.g. `mailing.company.com`) instead of the root domain (`company.com`). A subdomain provides proper
   reputation segmentation and is required if you also plan to receive emails with Lettr. If you do use the root domain,
-  Lettr asks for an SPF TXT record (`v=spf1 include:_spf.sparkpostmail.com ~all`, or your existing SPF record with
-  `include:_spf.sparkpostmail.com` added) instead of the CNAME record below.
+  Lettr asks for an SPF TXT record instead of the CNAME record below: `v=spf1 include:_spf.eu.sparkpostmail.com ~all`
+  (EU) or `v=spf1 include:_spf.sparkpostmail.com ~all` (US). If the domain already has an SPF record, add that
+  `include:` to it.
 </Tip>
 
 Click your new domain in the Sending Domains list. This will display a list of DNS records that need to be configured. Keep this page open — you will need these values soon.
@@ -51,20 +56,20 @@ Log in to your [Gandi account](https://admin.gandi.net) and click **Domain** in 
 
 ### Add CNAME Record
 
-The CNAME record points your sending domain to `sparkpostmail.com` for bounce handling. Lettr requires it to verify a subdomain. Once it is verified, you can optionally switch on **Use this sending domain as bounce domain** in the domain's **Bounce Domain** card, so bounces use your own domain as the Return-Path.
+The CNAME record points your sending domain to `eu.sparkpostmail.com` (EU) or `sparkpostmail.com` (US) for bounce handling. Lettr requires it to verify a subdomain. Once it is verified, you can optionally switch on **Use this sending domain as bounce domain** in the domain's **Bounce Domain** card, so bounces use your own domain as the Return-Path.
 
 Copy the CNAME values from Lettr to Gandi:
 
 1. Click the green **Add** button above the DNS records table.
 2. Set **Type** to **CNAME**.
 3. Set **Name** to the **Hostname** value from Lettr (without your domain suffix). For example, paste only `mailing`.
-4. Set **Hostname** to the **Value** from Lettr, ensuring it ends with a trailing period (e.g. `sparkpostmail.com.`).
+4. Set **Hostname** to the **Value** from Lettr, ensuring it ends with a trailing period (e.g. `eu.sparkpostmail.com.` for EU or `sparkpostmail.com.` for US).
 5. Leave **TTL** at the default (**10800**).
 6. Click **Create**.
 
 <Info>
   Gandi requires a trailing period on CNAME target values. When pasting the value from Lettr into the **Hostname**
-  field, ensure it ends with a period (e.g. `sparkpostmail.com.`). Without it, Gandi will append your domain to the
+  field, ensure it ends with a period (e.g. `eu.sparkpostmail.com.` for EU or `sparkpostmail.com.` for US). Without it, Gandi will append your domain to the
   target, producing an incorrect address.
 </Info>
 
@@ -140,15 +145,15 @@ Copy the MX values from Lettr to Gandi:
 1. Click the green **Add** button above the DNS records table.
 2. Set **Type** to **MX**.
 3. Set **Name** to the **Hostname** value from Lettr (without your domain suffix). For example, paste only `inbound`.
-4. Set **Hostname** to `rx1.sparkpostmail.com.` (with a trailing period).
+4. Set **Hostname** to `rx1.eu.sparkpostmail.com.` (EU) or `rx1.sparkpostmail.com.` (US), with a trailing period.
 5. Set **Priority** to `10`.
 6. Leave **TTL** at the default (**10800**).
 7. Click **Create**.
-8. Repeat this process for the second (`rx2.sparkpostmail.com.`) and third (`rx3.sparkpostmail.com.`) MX records, each with priority `10`.
+8. Repeat this process for the second and third MX records (EU: `rx2.eu.sparkpostmail.com.` and `rx3.eu.sparkpostmail.com.`; US: `rx2.sparkpostmail.com.` and `rx3.sparkpostmail.com.`), each with priority `10`.
 
 <Info>
   Gandi requires a trailing period on MX target hostnames. Enter each mail server address with a trailing period
-  (e.g. `rx1.sparkpostmail.com.`) to ensure the record resolves correctly.
+  (e.g. `rx1.eu.sparkpostmail.com.` for EU or `rx1.sparkpostmail.com.` for US) to ensure the record resolves correctly.
 </Info>
 
 <Warning>
@@ -275,11 +280,12 @@ After adding all three records, go back to Lettr and click **Verify DNS Records*
   <Accordion title="Missing Trailing Period on CNAME or MX Target">
     The most common mistake when adding records in Gandi is omitting the trailing period from CNAME and MX target
     values. Without it, Gandi appends your domain name to the target, resulting in an incorrect address (e.g.
-    `sparkpostmail.com.company.com` instead of `sparkpostmail.com`).
+    `eu.sparkpostmail.com.company.com` instead of `eu.sparkpostmail.com`).
 
     Always ensure the **Hostname** field for CNAME and MX records ends with a period:
-    - Sending verification CNAME: `sparkpostmail.com.`
-    - Inbound MX records: `rx1.sparkpostmail.com.`, `rx2.sparkpostmail.com.`, `rx3.sparkpostmail.com.`
+    - Sending verification CNAME: `eu.sparkpostmail.com.` (EU) or `sparkpostmail.com.` (US)
+    - Inbound MX records, EU: `rx1.eu.sparkpostmail.com.`, `rx2.eu.sparkpostmail.com.`, `rx3.eu.sparkpostmail.com.`
+    - Inbound MX records, US: `rx1.sparkpostmail.com.`, `rx2.sparkpostmail.com.`, `rx3.sparkpostmail.com.`
     - Tracking and storage CNAME targets: append `.` to the end of the value from Lettr
 
     To fix an existing record, click the **pencil icon** to the right of the record, correct the **Hostname** field,

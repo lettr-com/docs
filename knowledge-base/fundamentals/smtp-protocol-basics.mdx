@@ -3,9 +3,13 @@ title: "SMTP Protocol Basics"
 description: "How the SMTP protocol moves email between servers, walking through the SMTP conversation, common ports, and how TLS encryption works."
 ---
 
+import DataRegionNote from "/snippets/data-region-note.mdx";
+
 SMTP (Simple Mail Transfer Protocol) is the standard protocol used to transmit email between servers across the internet. Every email you send through Lettr — whether via the REST API or SMTP relay — ultimately travels between servers using SMTP. Understanding how SMTP works helps you diagnose delivery failures, choose the right sending method, and interpret bounce codes.
 
 This guide covers the protocol itself: how an SMTP conversation works, which ports are used, how encryption is negotiated, and where things can go wrong.
+
+<DataRegionNote />
 
 ---
 

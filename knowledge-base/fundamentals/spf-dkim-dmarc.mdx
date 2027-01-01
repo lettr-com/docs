@@ -3,9 +3,13 @@ title: Understanding SPF, DKIM, and DMARC
 description: "How the SPF, DKIM, and DMARC authentication protocols work together to verify your domain and stop senders from forging your From address."
 ---
 
+import DataRegionNote from "/snippets/data-region-note.mdx";
+
 Email was invented in an era when trust was assumed. The original protocols had no built-in way to verify who actually sent a message — anyone could (and still can) forge the "From" address on an email. SPF, DKIM, and DMARC are three authentication protocols that were developed to fix this problem. Together, they let receiving mail servers verify that an email genuinely comes from the domain it claims to come from.
 
 If you send email through Lettr, these protocols are part of your [sending domain setup](/learn/domains/sending-domains). This guide explains what each one does, how they work, and why they matter.
+
+<DataRegionNote />
 
 ---
 
@@ -24,23 +28,31 @@ SPF lets you declare which mail servers are allowed to send email on behalf of y
 
 A typical SPF record looks like this:
 
+EU:
+
+```
+v=spf1 include:_spf.eu.sparkpostmail.com ~all
+```
+
+US:
+
 ```
 v=spf1 include:_spf.sparkpostmail.com ~all
 ```
 
 - `v=spf1`: identifies this as an SPF record
-- `include:_spf.sparkpostmail.com`: authorizes all servers listed in that domain's own SPF record (this is how Lettr's infrastructure is authorized)
+- `include:_spf.eu.sparkpostmail.com` (EU) or `include:_spf.sparkpostmail.com` (US): authorizes all servers listed in that domain's own SPF record (this is how Lettr's infrastructure is authorized)
 - `~all`: soft-fail any server not on the list (meaning treat it as suspicious but don't outright reject)
 
 ### How Lettr Handles SPF
 
 What you publish depends on whether your sending domain is a subdomain or a root domain:
 
-- **Subdomain** (e.g., `mail.yourdomain.com`): add a **CNAME record** pointing the subdomain to `sparkpostmail.com`, which maintains the authoritative SPF record for Lettr's sending IPs. No IP addresses or SPF TXT record need to be managed for the subdomain.
-- **Root domain** (e.g., `yourdomain.com`): DNS doesn't allow a CNAME at the zone apex, so Lettr checks your SPF TXT record instead. It must contain `include:_spf.sparkpostmail.com`.
+- **Subdomain** (e.g., `mail.yourdomain.com`): add a **CNAME record** pointing the subdomain to `eu.sparkpostmail.com` (EU) or `sparkpostmail.com` (US), which maintains the authoritative SPF record for Lettr's sending IPs. No IP addresses or SPF TXT record need to be managed for the subdomain.
+- **Root domain** (e.g., `yourdomain.com`): DNS doesn't allow a CNAME at the zone apex, so Lettr checks your SPF TXT record instead. It must contain `include:_spf.eu.sparkpostmail.com` (EU) or `include:_spf.sparkpostmail.com` (US).
 
 <Note>
-  If your root domain already has an SPF record for other services, add `include:_spf.sparkpostmail.com` to that record rather than creating a second one. A subdomain's CNAME doesn't touch the root domain's SPF record at all.
+  If your root domain already has an SPF record for other services, add `include:_spf.eu.sparkpostmail.com` (EU) or `include:_spf.sparkpostmail.com` (US) to that record rather than creating a second one. A subdomain's CNAME doesn't touch the root domain's SPF record at all.
 </Note>
 
 ### Limitations
@@ -201,6 +213,14 @@ This is why configuring both SPF and DKIM is recommended — if one fails (for e
 <AccordionGroup>
   <Accordion title="Publishing multiple SPF records">
     A domain can only have **one** SPF TXT record. If you add a second one (for example, when configuring a new email service), DNS lookups will return both and SPF validation may fail. Instead, merge all your authorized senders into a single SPF record using multiple `include:` directives:
+
+    EU:
+
+    ```
+    v=spf1 include:_spf.eu.sparkpostmail.com include:_spf.google.com ~all
+    ```
+
+    US:
 
     ```
     v=spf1 include:_spf.sparkpostmail.com include:_spf.google.com ~all

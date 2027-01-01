@@ -3,9 +3,13 @@ title: "Forwarding, SRS, and ARC"
 description: "Why forwarding breaks SPF, how SRS and ARC repair the damage, and why aligned DKIM keeps DMARC passing for mail you send with Lettr."
 ---
 
+import DataRegionNote from "/snippets/data-region-note.mdx";
+
 Forwarding relays a message from the mailbox it was addressed to into a second mailbox, through an alias, an auto-forward rule, or a mailing list. A message that passed SPF, DKIM, and DMARC at the first mailbox can fail authentication or go to spam at the second, with nothing changed on the sender's side. This guide explains what forwarding does to each protocol, what SRS and ARC are for, and what a sender can do about it.
 
 This page builds on [Understanding SPF, DKIM, and DMARC](/knowledge-base/fundamentals/spf-dkim-dmarc). Read that first if the terms below are new.
+
+<DataRegionNote />
 
 ---
 
@@ -119,8 +123,8 @@ That is exactly the combination that survives forwarding:
 
 | Setup | DKIM signing domain | SPF path | After forwarding |
 |-|-|-|-|
-| Subdomain, such as `mail.yourdomain.com` | The subdomain | CNAME to `sparkpostmail.com` | SPF breaks; aligned DKIM passes DMARC |
-| Root domain, such as `yourdomain.com` | The root domain | SPF TXT with `include:_spf.sparkpostmail.com` | SPF breaks; aligned DKIM passes DMARC |
+| Subdomain, such as `mail.yourdomain.com` | The subdomain | CNAME to `eu.sparkpostmail.com` (EU) or `sparkpostmail.com` (US) | SPF breaks; aligned DKIM passes DMARC |
+| Root domain, such as `yourdomain.com` | The root domain | SPF TXT with `include:_spf.eu.sparkpostmail.com` (EU) or `include:_spf.sparkpostmail.com` (US) | SPF breaks; aligned DKIM passes DMARC |
 
 When the From address is on the same domain verified in Lettr, alignment is exact and works under both strict and relaxed DMARC alignment. When a subdomain is verified but mail is sent From the parent domain (or the reverse), the signature aligns only under **relaxed** alignment, which is the DMARC default. The tag `adkim=s` in a DMARC record turns on strict alignment and would break that case. See [Subdomain vs Root Domain](/knowledge-base/fundamentals/subdomain-vs-root) for how this affects your choice.
 

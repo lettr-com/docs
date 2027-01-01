@@ -3,9 +3,13 @@ title: "Azure DNS"
 description: "Add the DNS records Lettr needs in Microsoft Azure DNS to verify your sending, inbound, tracking, and storage domains with DKIM and DMARC."
 ---
 
+import DataRegionNote from "/snippets/data-region-note.mdx";
+
 This guide walks you through adding the required DNS records for Lettr using Microsoft Azure DNS. Azure DNS is a reliable, fast DNS service built on Microsoft's global network of name servers, managed through the [Azure Portal](https://portal.azure.com).
 
 You will configure a **sending domain** (CNAME, DKIM TXT, and DMARC TXT records) and, optionally, an **inbound domain** (MX records), **tracking domain** (two CNAME records), and **storage domain** (CNAME and two TXT records).
+
+<DataRegionNote />
 
 ---
 
@@ -24,8 +28,9 @@ To create a sending domain in Lettr:
 <Tip>
   Use a subdomain (e.g. `mailing.company.com`) instead of the root domain (`company.com`). A subdomain provides proper
   reputation segmentation and is required if you also plan to receive emails with Lettr. If you do use the root domain,
-  Lettr asks for an SPF TXT record (`v=spf1 include:_spf.sparkpostmail.com ~all`, or your existing SPF record with
-  `include:_spf.sparkpostmail.com` added) instead of the CNAME record below.
+  Lettr asks for an SPF TXT record instead of the CNAME record below: `v=spf1 include:_spf.eu.sparkpostmail.com ~all`
+  (EU) or `v=spf1 include:_spf.sparkpostmail.com ~all` (US). If the domain already has an SPF record, add that
+  `include:` to it.
 </Tip>
 
 Click your new domain in the Sending Domains list. This will display a list of DNS records that need to be configured. Keep this page open — you will need these values soon.
@@ -54,7 +59,7 @@ Log in to the [Azure Portal](https://portal.azure.com) and navigate to **All ser
 
 ### Add CNAME Record
 
-The CNAME record points your sending domain to `sparkpostmail.com` for bounce handling. Lettr requires it to verify a subdomain. Once it is verified, you can optionally switch on **Use this sending domain as bounce domain** in the domain's **Bounce Domain** card, so bounces use your own domain as the Return-Path.
+The CNAME record points your sending domain to `eu.sparkpostmail.com` (EU) or `sparkpostmail.com` (US) for bounce handling. Lettr requires it to verify a subdomain. Once it is verified, you can optionally switch on **Use this sending domain as bounce domain** in the domain's **Bounce Domain** card, so bounces use your own domain as the Return-Path.
 
 Add the record in Azure DNS:
 
@@ -159,8 +164,8 @@ Add the MX record set in Azure DNS:
 2. Enter the **Hostname** from Lettr (without your domain suffix) into the **Name** field. For example, paste only `inbound`.
 3. Set **Type** to **MX**.
 4. Leave **TTL** and **TTL unit** at their defaults (1 Hour).
-5. Under **MX Records**, enter `10` for **Preference** and `rx1.sparkpostmail.com` for **Mail exchange**.
-6. Add two more rows: `10` / `rx2.sparkpostmail.com` and `10` / `rx3.sparkpostmail.com`.
+5. Under **MX Records**, enter `10` for **Preference** and `rx1.eu.sparkpostmail.com` (EU) or `rx1.sparkpostmail.com` (US) for **Mail exchange**.
+6. Add two more rows: `10` / `rx2.eu.sparkpostmail.com` (EU) or `rx2.sparkpostmail.com` (US) and `10` / `rx3.eu.sparkpostmail.com` (EU) or `rx3.sparkpostmail.com` (US).
 7. Click **Add**.
 
 <img src="/images/azure-inbound.png" alt="Azure DNS record set form for adding MX records for inbound mail" />
@@ -353,25 +358,26 @@ az network dns record-set txt add-record \
   --value "v=DMARC1;p=none;"
 
 # Add MX records for inbound (run once per exchange)
+# EU hosts are shown. US accounts: rx1.sparkpostmail.com, rx2.sparkpostmail.com, rx3.sparkpostmail.com
 az network dns record-set mx add-record \
   --resource-group <resource-group> \
   --zone-name example.com \
   --record-set-name inbound \
-  --exchange rx1.sparkpostmail.com \
+  --exchange rx1.eu.sparkpostmail.com \
   --preference 10
 
 az network dns record-set mx add-record \
   --resource-group <resource-group> \
   --zone-name example.com \
   --record-set-name inbound \
-  --exchange rx2.sparkpostmail.com \
+  --exchange rx2.eu.sparkpostmail.com \
   --preference 10
 
 az network dns record-set mx add-record \
   --resource-group <resource-group> \
   --zone-name example.com \
   --record-set-name inbound \
-  --exchange rx3.sparkpostmail.com \
+  --exchange rx3.eu.sparkpostmail.com \
   --preference 10
 
 # Add CNAME records for tracking domain
