@@ -3,24 +3,28 @@ title: Sandbox API Keys
 description: "Test your Lettr integration with sandbox API keys that redirect every email to your own inbox, with no domain setup or billing impact"
 ---
 
+import DataRegionNote from "/snippets/data-region-note.mdx";
+
 Sandbox API keys let you test your email integration without sending real emails to actual recipients. Every email sent through a sandbox key is automatically redirected to the key creator's account email address, regardless of the `to`, `cc`, or `bcc` fields you specify.
+
+<DataRegionNote />
 
 ## How Sandbox Keys Work
 
 When you send an email using a sandbox API key, five things happen behind the scenes:
 
 1. **Recipients are overridden** — All `to`, `cc`, and `bcc` addresses are replaced with the email address of the user who created the key.
-2. **The sender domain is overridden** — The `from` address domain is rewritten to `dev.uselettr.com`, a pre-verified sandbox domain. The local part (before `@`) stays the same.
+2. **The sender domain is overridden** — The `from` address domain is rewritten to `dev-eu.uselettr.com` (EU) or `dev.uselettr.com` (US), a pre-verified sandbox domain. The local part (before `@`) stays the same.
 3. **No domain verification required** — You can start testing immediately without setting up or verifying a sending domain.
 4. **No billing impact** — Sandbox sends are free and do not count toward your monthly sending quota or daily limits.
 5. **Traffic is isolated** — Sandbox emails are sent through a dedicated subaccount, fully separated from your live sending traffic.
 
 <Info>
-  For example, if you send to `customer@example.com` from `noreply@yourdomain.com`, the sandbox key delivers the email to **your account email** from `noreply@dev.uselettr.com`.
+  For example, if you send to `customer@example.com` from `noreply@yourdomain.com`, the sandbox key delivers the email to **your account email** from `noreply@dev-eu.uselettr.com` (EU) or `noreply@dev.uselettr.com` (US).
 </Info>
 
 <Tip>
-  You do **not** need a verified sending domain to use sandbox keys. The sandbox domain `dev.uselettr.com` is already configured and ready to use — you can start sending test emails immediately after creating a sandbox key, even on a brand-new account with no domains set up.
+  You do **not** need a verified sending domain to use sandbox keys. The sandbox domain `dev-eu.uselettr.com` (EU) or `dev.uselettr.com` (US) is already configured and ready to use — you can start sending test emails immediately after creating a sandbox key, even on a brand-new account with no domains set up.
 </Tip>
 
 ## Key Format
@@ -146,7 +150,7 @@ curl https://app.lettr.com/api/emails \
   }'
 ```
 
-The email above will be delivered to **your account email address**, not to `customer@example.com`. The `from` address will be rewritten to `noreply@dev.uselettr.com`.
+The email above will be delivered to **your account email address**, not to `customer@example.com`. The `from` address will be rewritten to `noreply@dev-eu.uselettr.com` (EU) or `noreply@dev.uselettr.com` (US).
 
 ### Sandbox over SMTP
 

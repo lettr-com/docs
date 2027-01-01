@@ -205,6 +205,7 @@
                 "group": "Domains",
                 "pages": [
                   "learn/domains/introduction",
+                  "learn/domains/data-regions",
                   "learn/domains/sending-domains",
                   "learn/domains/tracking-domains",
                   "learn/domains/inbound-domains",

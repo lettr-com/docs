@@ -3,6 +3,8 @@ title: Domains Introduction
 description: "Configure and verify the four domain types Lettr supports for sending, tracking, receiving, and storing email assets on your own domain"
 ---
 
+import DataRegionNote from "/snippets/data-region-note.mdx";
+
 Domains are the foundation of your email infrastructure in Lettr. When you send emails through Lettr, email providers like Gmail and Outlook verify that you're authorized to send on behalf of your domain. Without proper domain configuration, your emails may be rejected or filtered to spam folders.
 
 Lettr uses DNS records to establish this authorization. By adding specific records to your domain's DNS settings, you prove ownership and grant Lettr permission to send, track, and receive emails on your behalf. This process, called domain verification, enables email authentication protocols like SPF, DKIM, and DMARC that are now required by major email providers.
@@ -82,13 +84,15 @@ Response:
 
 ## Required DNS Records
 
+<DataRegionNote />
+
 For a basic sending domain setup, you'll need these DNS records:
 
 | Type | Name | Value | Purpose |
 |------|------|-------|---------|
 | TXT | `{selector}._domainkey` | `v=DKIM1; k=rsa; h=sha256; p=...` | DKIM signing |
 | TXT | `_dmarc` | `v=DMARC1; p=none; rua=mailto:dmarc@example.com` | DMARC policy |
-| CNAME | `@` (root domain) | `sparkpostmail.com` | Domain verification |
+| CNAME | `@` (root domain) | `eu.sparkpostmail.com` (EU) or `sparkpostmail.com` (US) | Domain verification |
 
 <Note>
   The DKIM selector and public key are unique to your domain and will be provided when you add your domain. Copy them exactly as shown.

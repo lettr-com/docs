@@ -3,6 +3,8 @@ title: Inbound Sandbox
 description: "See what an email looks like when it arrives, using a dedicated Lettr sandbox inbox with no MX records needed, and inspect received messages in the dashboard."
 ---
 
+import DataRegionNote from "/snippets/data-region-note.mdx";
+
 Each team gets a dedicated sandbox inbox for checking how emails look when they are received, without configuring MX records or setting up an inbound domain. Emails sent to your sandbox address are stored and viewable in the dashboard.
 
 <Note>
@@ -11,7 +13,17 @@ Each team gets a dedicated sandbox inbox for checking how emails look when they 
 
 ## Your Sandbox Address
 
-Every team has a unique sandbox email address in the format:
+<DataRegionNote />
+
+Every team has a unique sandbox email address. The format depends on the account's data region.
+
+EU:
+
+```
+{hash}@sandbox-eu.uselettr.com
+```
+
+US:
 
 ```
 {hash}@sandbox.uselettr.com

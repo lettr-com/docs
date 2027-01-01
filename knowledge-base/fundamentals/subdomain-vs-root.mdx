@@ -3,6 +3,10 @@ title: "Subdomain vs Root Domain for Sending"
 description: "Trade-offs of sending email from a subdomain versus your root domain in Lettr, and how each choice affects sender reputation and risk."
 ---
 
+import DataRegionNote from "/snippets/data-region-note.mdx";
+
+<DataRegionNote />
+
 ## The Question
 
 When setting up your sending domain in Lettr, you face a fundamental choice: should you send from your root domain (`example.com`) or a subdomain (`mail.example.com`)?
@@ -92,7 +96,7 @@ The most common technical reason to choose a subdomain is the **CNAME conflict a
 
 DNS standards do not allow a CNAME record to coexist with other record types at the same name. Because your root domain typically has A, AAAA, MX, and TXT records, you cannot add a CNAME there without removing them.
 
-Subdomains avoid this entirely. CNAME records can be added to `mail.example.com` without affecting any records on `example.com`. This is why Lettr asks for a CNAME record only on subdomains; on a root domain it checks for `include:_spf.sparkpostmail.com` in your existing SPF record instead.
+Subdomains avoid this entirely. CNAME records can be added to `mail.example.com` without affecting any records on `example.com`. This is why Lettr asks for a CNAME record only on subdomains; on a root domain it checks for `include:_spf.eu.sparkpostmail.com` (EU) or `include:_spf.sparkpostmail.com` (US) in your existing SPF record instead.
 
 <Note>
 Some DNS providers like Cloudflare support **CNAME flattening**, which resolves the CNAME at the apex and returns an A record instead. This can work around the limitation, but not all providers offer it.

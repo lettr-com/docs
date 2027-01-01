@@ -3,7 +3,11 @@ title: Domain Verification Failures
 description: "Troubleshoot failed domain verification in Lettr by fixing DNS propagation delays and misconfigured SPF, DKIM, and DMARC records"
 ---
 
+import DataRegionNote from "/snippets/data-region-note.mdx";
+
 Domain verification confirms that you own the domain and have correctly configured the required DNS records. When verification fails, it is almost always a DNS configuration or propagation issue. This guide walks through the most common causes and how to resolve them.
+
+<DataRegionNote />
 
 ---
 
@@ -94,12 +98,13 @@ Lettr only asks for a CNAME record on subdomains; root domains use an SPF record
 
 ### SPF Record Issues
 
-Root domains need an SPF TXT record that includes `_spf.sparkpostmail.com`, for example `v=spf1 include:_spf.sparkpostmail.com ~all`.
+Root domains need an SPF TXT record that includes `_spf.eu.sparkpostmail.com` (EU) or `_spf.sparkpostmail.com` (US), for example `v=spf1 include:_spf.eu.sparkpostmail.com ~all` for an EU account.
 
 **Common problems:**
 
-- **Multiple SPF records**: A domain can have only one SPF record. If you already have one, add `include:_spf.sparkpostmail.com` to it instead of creating a second record.
-- **Missing include**: An existing SPF record that doesn't include `_spf.sparkpostmail.com` will not validate.
+- **Multiple SPF records**: A domain can have only one SPF record. If you already have one, add `include:_spf.eu.sparkpostmail.com` (EU) or `include:_spf.sparkpostmail.com` (US) to it instead of creating a second record.
+- **Missing include**: An existing SPF record that doesn't include `_spf.eu.sparkpostmail.com` (EU) or `_spf.sparkpostmail.com` (US) will not validate.
+- **Wrong region**: A record that points at the other [data region](/learn/domains/data-regions)'s host fails verification. The app names it as a record for the wrong region.
 
 ---
 
@@ -159,7 +164,7 @@ You should see the full DKIM key value starting with `v=DKIM1;`.
 dig CNAME mail.yourdomain.com +short
 ```
 
-The output should point to `sparkpostmail.com`, the value shown in your dashboard.
+The output should point to `eu.sparkpostmail.com` (EU) or `sparkpostmail.com` (US), the value shown in your dashboard.
 
 **Check the SPF record (root domains):**
 
@@ -167,7 +172,7 @@ The output should point to `sparkpostmail.com`, the value shown in your dashboar
 dig TXT yourdomain.com +short
 ```
 
-There should be exactly one `v=spf1` record, and it must contain `include:_spf.sparkpostmail.com`.
+There should be exactly one `v=spf1` record, and it must contain `include:_spf.eu.sparkpostmail.com` (EU) or `include:_spf.sparkpostmail.com` (US).
 
 **Check the DMARC record:**
 

@@ -3,9 +3,13 @@ title: "Namecheap"
 description: "Add the DNS records Lettr needs in your Namecheap account to verify your sending, inbound, tracking, and storage domains with DKIM and DMARC."
 ---
 
+import DataRegionNote from "/snippets/data-region-note.mdx";
+
 This guide walks you through adding the required DNS records for Lettr using Namecheap's DNS management. Namecheap is a popular domain registrar that offers DNS hosting for domains registered through its [Namecheap Account Panel](https://www.namecheap.com).
 
 You will configure a **sending domain** (CNAME, DKIM TXT, and DMARC TXT records) and, optionally, an **inbound domain** (MX records), **tracking domain** (two CNAME records), and **storage domain** (CNAME and two TXT records).
+
+<DataRegionNote />
 
 ---
 
@@ -23,8 +27,9 @@ To create a sending domain in Lettr:
 <Tip>
   Use a subdomain (e.g. `mailing.company.com`) instead of the root domain (`company.com`). A subdomain provides proper
   reputation segmentation and is required if you also plan to receive emails with Lettr. If you do use the root domain,
-  Lettr asks for an SPF TXT record (`v=spf1 include:_spf.sparkpostmail.com ~all`, or your existing SPF record with
-  `include:_spf.sparkpostmail.com` added) instead of the CNAME record below.
+  Lettr asks for an SPF TXT record instead of the CNAME record below: `v=spf1 include:_spf.eu.sparkpostmail.com ~all`
+  (EU) or `v=spf1 include:_spf.sparkpostmail.com ~all` (US). If the domain already has an SPF record, add that
+  `include:` to it.
 </Tip>
 
 Click your new domain in the Sending Domains list.
@@ -58,7 +63,7 @@ Log in to your [Namecheap Account Panel](https://www.namecheap.com) and navigate
 
 ### Add CNAME Record
 
-The CNAME record points your sending domain to `sparkpostmail.com` for bounce handling. Lettr requires it to verify a subdomain. Once it is verified, you can optionally switch on **Use this sending domain as bounce domain** in the domain's **Bounce Domain** card, so bounces use your own domain as the Return-Path.
+The CNAME record points your sending domain to `eu.sparkpostmail.com` (EU) or `sparkpostmail.com` (US) for bounce handling. Lettr requires it to verify a subdomain. Once it is verified, you can optionally switch on **Use this sending domain as bounce domain** in the domain's **Bounce Domain** card, so bounces use your own domain as the Return-Path.
 
 Copy the CNAME values from Lettr to Namecheap:
 
@@ -139,11 +144,11 @@ Copy the MX values from Lettr to Namecheap:
 1. Click **ADD NEW RECORD** in the Advanced DNS tab.
 2. Set **Type** to **MX**.
 3. Copy the **Hostname** from Lettr and paste it into the **Host** field (without your domain suffix). For example, paste only `inbound`.
-4. Copy the first MX record value from Lettr (e.g. `rx1.sparkpostmail.com`) and paste it into the **Value** field.
+4. Copy the first MX record value from Lettr (e.g. `rx1.eu.sparkpostmail.com` for EU or `rx1.sparkpostmail.com` for US) and paste it into the **Value** field.
 5. Set **Priority** to `10`.
 6. Leave **TTL** set to the default (Automatic).
 7. Click the **checkmark** to save.
-8. Repeat this process for the second (`rx2.sparkpostmail.com`) and third (`rx3.sparkpostmail.com`) MX records, each with priority `10`.
+8. Repeat this process for the second and third MX records (EU: `rx2.eu.sparkpostmail.com` and `rx3.eu.sparkpostmail.com`; US: `rx2.sparkpostmail.com` and `rx3.sparkpostmail.com`), each with priority `10`.
 
 <Warning>
   All emails sent to the domain or subdomain where MX records are configured will be routed to Lettr. Use a dedicated

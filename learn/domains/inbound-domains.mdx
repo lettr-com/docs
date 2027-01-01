@@ -3,6 +3,8 @@ title: Inbound Domains
 description: "Set up an inbound domain with a forwarding URL and MX records to receive incoming email through Lettr for replies, support, and automation workflows"
 ---
 
+import DataRegionNote from "/snippets/data-region-note.mdx";
+
 An inbound domain is a domain configured to receive incoming emails through Lettr. By pointing your domain's MX records to Lettr's mail servers and giving Lettr a forwarding URL to deliver each message to, you can capture replies to transactional emails, process incoming support messages, or trigger automated workflows when emails arrive. This is useful for building reply tracking, support ticket systems, or any application that needs to programmatically handle incoming email.
 
 ## Why Use Inbound Domains?
@@ -39,7 +41,7 @@ Lettr doesn't score, filter, or store the mail it forwards. Spam checks, routing
     Enter the **Forwarding URL** that should receive mail sent to this domain (a full `http://` or `https://` address), and optionally an **Auth token**. The token is sent to your endpoint in the `X-MessageSystems-Webhook-Token` header so you can verify each request. Click **Create Inbound Domain**.
   </Step>
   <Step title="Add MX Records">
-    Add the provided MX records to your DNS. These tell email servers to route mail to Lettr. If your DNS is hosted on Cloudflare, you can click **Configure with Cloudflare** on the domain's page to add them automatically.
+    Add the provided MX records to your DNS. These tell email servers to route mail to Lettr. If your DNS is hosted on Cloudflare, you can click **Configure with Cloudflare** on the domain's page to add them automatically. This button is available for US accounts only for now.
   </Step>
   <Step title="Verify Domain">
     Click **Verify MX Records** on the domain's page to confirm MX record configuration.
@@ -68,15 +70,17 @@ The forwarding URL is required and is tested before the domain is created: Spark
 
 ## DNS Configuration
 
+<DataRegionNote />
+
 Add these MX records to your domain's DNS settings:
 
-| Type | Host/Name | Priority | Value |
-|-|-|-|-|
-| MX | `@` or subdomain | 10 | `rx1.sparkpostmail.com` |
-| MX | `@` or subdomain | 10 | `rx2.sparkpostmail.com` |
-| MX | `@` or subdomain | 10 | `rx3.sparkpostmail.com` |
+| Type | Host/Name | Priority | Value (EU) | Value (US) |
+|-|-|-|-|-|
+| MX | `@` or subdomain | 10 | `rx1.eu.sparkpostmail.com` | `rx1.sparkpostmail.com` |
+| MX | `@` or subdomain | 10 | `rx2.eu.sparkpostmail.com` | `rx2.sparkpostmail.com` |
+| MX | `@` or subdomain | 10 | `rx3.eu.sparkpostmail.com` | `rx3.sparkpostmail.com` |
 
-All three records are required.
+All three records are required. Use the column for the account's [data region](/learn/domains/data-regions).
 
 <Note>
   If using a subdomain like `mail.example.com`, set the Host/Name field to `mail` instead of `@`.

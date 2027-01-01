@@ -3,9 +3,13 @@ title: "Microsoft Outlook Sender Requirements"
 description: "What Outlook.com, Hotmail, and Live.com require from senders over 5,000 messages a day, why mail gets 550 5.7.515, and how to fix it in Lettr."
 ---
 
+import DataRegionNote from "/snippets/data-region-note.mdx";
+
 Microsoft has its own requirements for high-volume senders to its consumer mailboxes (Outlook.com, Hotmail, Live.com). They look like the Google and Yahoo rules, but the enforcement is different: mail that fails is rejected with `550 5.7.515`.
 
 This page explains who the rules apply to, what they require, and how a Lettr sending domain meets them. For the Google and Yahoo side, see [Google & Yahoo Sender Requirements](/knowledge-base/compliance/google-yahoo-requirements).
+
+<DataRegionNote />
 
 ---
 
@@ -75,7 +79,7 @@ A sending domain that is fully verified in Lettr covers the SPF and DKIM checks.
 | Requirement | How it is met in Lettr |
 |-|-|
 | DKIM | Lettr signs messages with the DKIM key for your sending domain. The DKIM TXT record is required for verification. |
-| SPF | A subdomain uses the CNAME record, which points to `sparkpostmail.com`. A root domain uses an SPF TXT record with `include:_spf.sparkpostmail.com`. |
+| SPF | A subdomain uses the CNAME record, which points to `eu.sparkpostmail.com` (EU) or `sparkpostmail.com` (US). A root domain uses an SPF TXT record with `include:_spf.eu.sparkpostmail.com` (EU) or `include:_spf.sparkpostmail.com` (US). |
 | DMARC | Lettr shows a DMARC TXT record, `v=DMARC1;p=none;`, for you to add. Add it to `_dmarc` on your domain. |
 | Sending allowed | Sending works only when the domain is approved and every required record is valid. |
 

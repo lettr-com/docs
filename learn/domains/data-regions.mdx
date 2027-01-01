@@ -1,0 +1,68 @@
+---
+title: Data Regions
+description: "Each Lettr account is in one data region, EU or US. The region decides the DNS record values, the Sandbox domain, and the inbound mail servers."
+---
+
+Each Lettr account is in one of two data regions, EU or US. The region is the mail provider account that holds the team's sending. It decides which of the delivery provider's servers send and receive the mail, and with that the DNS record values, the Sandbox domain, and the inbound mail servers. The API base URL, the dashboard URL, and the SMTP host are the same in both regions.
+
+## How an Account Gets a Region
+
+New accounts start in the EU. Existing accounts stay in the region they are in, which is US unless the account was moved.
+
+### Choosing the Other Region
+
+Before the first domain is added, the owner of a new account can choose the other region once. The choice is offered in a banner on the Domains pages.
+
+<Warning>
+  After the first domain is added, the region cannot be changed from the app. Contact support for help.
+</Warning>
+
+## Where to See the Region
+
+| Place | What it shows |
+|-|-|
+| App | **Settings** → **Team**, under **Data region** |
+| API | [`GET /auth/check`](/api-reference/system/auth-check) returns `"region": "eu"` or `"region": "us"` |
+| MCP | The `current_team` tool says `Data region: EU (eu)` |
+
+## Values per Region
+
+| | EU | US |
+|-|-|-|
+| Return-Path CNAME target | `eu.sparkpostmail.com` | `sparkpostmail.com` |
+| SPF include | `_spf.eu.sparkpostmail.com` | `_spf.sparkpostmail.com` |
+| Inbound MX, priority 10 | `rx1.eu.sparkpostmail.com`, `rx2.eu.sparkpostmail.com`, `rx3.eu.sparkpostmail.com` | `rx1.sparkpostmail.com`, `rx2.sparkpostmail.com`, `rx3.sparkpostmail.com` |
+| Tracking domain CNAME target | `proxy.lettr-tracking.com` | `proxy.lettr-tracking.com` |
+| Sandbox keys send from | `dev-eu.uselettr.com` | `dev.uselettr.com` |
+| Sandbox inbound addresses | `{hash}@sandbox-eu.uselettr.com` | `{hash}@sandbox.uselettr.com` |
+
+DKIM does not depend on the region. Each domain has its own key, shown in the app.
+
+<Tip>
+  The app always shows the exact records for the account. Copy them from the domain's page in the app.
+</Tip>
+
+## A Record for the Wrong Region
+
+A record that points at the other region's host fails verification. The app names it as a record for the wrong region. Replace the value with the one shown on the domain's page and verify again.
+
+## One-Click Cloudflare Setup
+
+One-click Cloudflare setup ([Domain Connect](/learn/domains/domain-connect)) works for US accounts only for now. For an EU account the button is hidden until Cloudflare serves the EU template. Add the records by hand. The [DNS guides](/knowledge-base/dns-guides/cloudflare) show the steps for each provider.
+
+## Related Topics
+
+<CardGroup cols={2}>
+  <Card title="Sending Domains" icon="paper-plane" href="/learn/domains/sending-domains">
+    Records for a sending domain
+  </Card>
+  <Card title="Inbound Domains" icon="inbox" href="/learn/domains/inbound-domains">
+    MX records for receiving email
+  </Card>
+  <Card title="Sandbox API Keys" icon="flask" href="/learn/api-keys/sandbox">
+    Test sending with a sandbox key
+  </Card>
+  <Card title="Inbound Sandbox" icon="envelope-open" href="/learn/inbound/sandbox">
+    Inspect received email without DNS setup
+  </Card>
+</CardGroup>

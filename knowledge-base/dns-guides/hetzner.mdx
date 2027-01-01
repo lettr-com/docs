@@ -3,9 +3,13 @@ title: "Hetzner"
 description: "Add the DNS records Lettr needs in the Hetzner DNS Console to verify your sending, inbound, tracking, and storage domains with DKIM and DMARC."
 ---
 
+import DataRegionNote from "/snippets/data-region-note.mdx";
+
 This guide walks you through adding the required DNS records for Lettr using Hetzner's DNS Console. Hetzner is a European hosting provider that offers DNS management through its DNS Console at [dns.hetzner.com](https://dns.hetzner.com).
 
 You will configure a **sending domain** (CNAME, DKIM TXT, and DMARC TXT records) and, optionally, an **inbound domain** (MX records), **tracking domain** (two CNAME records), and **storage domain** (CNAME and two TXT records).
+
+<DataRegionNote />
 
 ---
 
@@ -24,8 +28,9 @@ To create a sending domain in Lettr:
 <Tip>
   Use a subdomain (e.g. `mailing.company.com`) instead of the root domain (`company.com`). A subdomain provides proper
   reputation segmentation and is required if you also plan to receive emails with Lettr. If you do use the root domain,
-  Lettr asks for an SPF TXT record (`v=spf1 include:_spf.sparkpostmail.com ~all`, or your existing SPF record with
-  `include:_spf.sparkpostmail.com` added) instead of the CNAME record below.
+  Lettr asks for an SPF TXT record instead of the CNAME record below: `v=spf1 include:_spf.eu.sparkpostmail.com ~all`
+  (EU) or `v=spf1 include:_spf.sparkpostmail.com ~all` (US). If the domain already has an SPF record, add that
+  `include:` to it.
 </Tip>
 
 Click your new domain in the Sending Domains list.
@@ -61,7 +66,7 @@ This will open the domain details page, where you can manage your DNS records.
 
 ### Add CNAME Record
 
-The CNAME record points your sending domain to `sparkpostmail.com` for bounce handling. Lettr requires it to verify a subdomain. Once it is verified, you can optionally switch on **Use this sending domain as bounce domain** in the domain's **Bounce Domain** card, so bounces use your own domain as the Return-Path.
+The CNAME record points your sending domain to `eu.sparkpostmail.com` (EU) or `sparkpostmail.com` (US) for bounce handling. Lettr requires it to verify a subdomain. Once it is verified, you can optionally switch on **Use this sending domain as bounce domain** in the domain's **Bounce Domain** card, so bounces use your own domain as the Return-Path.
 
 Copy the CNAME values from Lettr to Hetzner:
 
@@ -165,7 +170,7 @@ Copy the MX values from Lettr to Hetzner:
 4. Copy the **MX Record 1** value (without the priority number) from Lettr and paste it into the **Value** field in Hetzner.
 5. Leave **TTL** empty (Hetzner will default to 3600).
 6. Click **Add**.
-7. Repeat this process for the second (rx2.sparkpostmail.com) and third (rx3.sparkpostmail.com) MX records.
+7. Repeat this process for the second and third MX records (EU: `rx2.eu.sparkpostmail.com` and `rx3.eu.sparkpostmail.com`; US: `rx2.sparkpostmail.com` and `rx3.sparkpostmail.com`).
 
 <Info>
   Omit your domain suffix from the Hostname when pasting into Hetzner. For example, instead of `inbound.lettr-demo.com`,
@@ -379,7 +384,7 @@ After adding all three records, go back to Lettr and click **Verify DNS Records*
 
   </Accordion>
   <Accordion title="MX Record Trailing Period">
-    Hetzner may require a trailing period on MX values (e.g. `rx1.sparkpostmail.com.`). Try adding it if verification
+    Hetzner may require a trailing period on MX values (e.g. `rx1.eu.sparkpostmail.com.` for EU or `rx1.sparkpostmail.com.` for US). Try adding it if verification
     fails.
   </Accordion>
   <Accordion title="DKIM Value Truncated">

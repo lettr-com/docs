@@ -3,7 +3,11 @@ title: "Custom Return-Path and MAIL FROM"
 description: "What the Return-Path and MAIL FROM addresses do, and how using your sending subdomain as a custom bounce domain in Lettr gives you SPF alignment."
 ---
 
+import DataRegionNote from "/snippets/data-region-note.mdx";
+
 Every email has two "from" addresses: the one the recipient sees in their inbox (the **From header**) and a hidden technical address used for bounce handling (the **Return-Path**, also called the envelope sender or MAIL FROM). These two addresses are often different, and understanding why is key to diagnosing authentication issues and achieving full DMARC alignment.
+
+<DataRegionNote />
 
 ---
 
@@ -87,7 +91,7 @@ Lettr uses the sending domain itself as the bounce domain. There is no separate 
     If the CNAME is not yet valid, follow the [Sending Domains setup guide](/learn/domains/sending-domains) to add and verify the record before continuing.
 
     <Note>
-      The CNAME record is the same one used for standard domain verification (pointing to `sparkpostmail.com`). No additional DNS changes are required to enable the bounce domain.
+      The CNAME record is the same one used for standard domain verification (pointing to `eu.sparkpostmail.com` for EU or `sparkpostmail.com` for US). No additional DNS changes are required to enable the bounce domain.
     </Note>
   </Step>
 
@@ -187,7 +191,7 @@ The domain's page under **Domains → Sending Domains** shows whether its CNAME 
   </Accordion>
 
   <Accordion title="Forgetting to update SPF when changing providers">
-    If you migrate between email service providers, your SPF include statements need to be updated to authorize the new provider's sending IPs. An outdated SPF record will cause SPF failures even with a custom Return-Path configured. Verify your SPF record includes the correct `include:` directive for Lettr (`include:_spf.sparkpostmail.com` on a root sending domain).
+    If you migrate between email service providers, your SPF include statements need to be updated to authorize the new provider's sending IPs. An outdated SPF record will cause SPF failures even with a custom Return-Path configured. Verify your SPF record includes the correct `include:` directive for Lettr (`include:_spf.eu.sparkpostmail.com` (EU) or `include:_spf.sparkpostmail.com` (US) on a root sending domain).
   </Accordion>
 
   <Accordion title="Using strict DMARC alignment with a subdomain sending domain">

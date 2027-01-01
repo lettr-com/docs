@@ -3,6 +3,8 @@ title: "Inbound Email Setup"
 description: "Configure your domain to receive email with Lettr by adding an inbound domain with a forwarding URL and setting up MX records."
 ---
 
+import DataRegionNote from "/snippets/data-region-note.mdx";
+
 Before you can receive emails with Lettr, you need to create an inbound domain with a forwarding URL and set up MX records to route incoming mail to Lettr's servers. A domain receives mail only when both are in place: the MX records bring mail to Lettr, and the forwarding URL is where Lettr delivers it.
 
 ## Prerequisites
@@ -50,13 +52,15 @@ Once the domain is created, the dashboard displays the MX records you need to ad
 
 ## DNS Configuration
 
+<DataRegionNote />
+
 Add these MX records to your domain's DNS settings:
 
-| Type | Host/Name | Priority | Value |
-|-|-|-|-|
-| MX | `@` or subdomain | 10 | `rx1.sparkpostmail.com` |
-| MX | `@` or subdomain | 10 | `rx2.sparkpostmail.com` |
-| MX | `@` or subdomain | 10 | `rx3.sparkpostmail.com` |
+| Type | Host/Name | Priority | Value (EU) | Value (US) |
+|-|-|-|-|-|
+| MX | `@` or subdomain | 10 | `rx1.eu.sparkpostmail.com` | `rx1.sparkpostmail.com` |
+| MX | `@` or subdomain | 10 | `rx2.eu.sparkpostmail.com` | `rx2.sparkpostmail.com` |
+| MX | `@` or subdomain | 10 | `rx3.eu.sparkpostmail.com` | `rx3.sparkpostmail.com` |
 
 All three records are required.
 
@@ -65,18 +69,18 @@ All three records are required.
 </Note>
 
 <Tip>
-  If your DNS is hosted on Cloudflare, the domain's page offers **One-Click DNS Setup**. Click **Configure with Cloudflare** and authorize the change to add the MX records without editing DNS by hand, then click **Verify MX Records**.
+  If your DNS is hosted on Cloudflare, the domain's page offers **One-Click DNS Setup**. Click **Configure with Cloudflare** and authorize the change to add the MX records without editing DNS by hand, then click **Verify MX Records**. This button is available for US accounts only for now.
 </Tip>
 
 ### Understanding MX Priority
 
 All three MX records use the same priority (10), which provides load balancing:
 
-| Priority | Server | Purpose |
-|-|-|-|
-| 10 | `rx1.sparkpostmail.com` | Mail server |
-| 10 | `rx2.sparkpostmail.com` | Mail server |
-| 10 | `rx3.sparkpostmail.com` | Mail server |
+| Priority | Server (EU) | Server (US) | Purpose |
+|-|-|-|-|
+| 10 | `rx1.eu.sparkpostmail.com` | `rx1.sparkpostmail.com` | Mail server |
+| 10 | `rx2.eu.sparkpostmail.com` | `rx2.sparkpostmail.com` | Mail server |
+| 10 | `rx3.eu.sparkpostmail.com` | `rx3.sparkpostmail.com` | Mail server |
 
 With equal priority, sending servers distribute email across all three servers. If one is unavailable, the others handle delivery automatically.
 

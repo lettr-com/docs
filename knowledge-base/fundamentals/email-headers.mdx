@@ -3,6 +3,10 @@ title: "Email Headers Explained"
 description: "What common email headers mean, who sets each one, and how routing and authentication headers affect message delivery and display."
 ---
 
+import DataRegionNote from "/snippets/data-region-note.mdx";
+
+<DataRegionNote />
+
 ## What Are Email Headers
 
 Every email message carries a set of **headers** — structured metadata attached to the top of the message. Most email clients hide headers from view, but they play a critical role in how email is routed, authenticated, and displayed.
@@ -207,7 +211,7 @@ Authentication-Results: mx.example.com;
   <Accordion title="SPF is failing">
     A `spf=fail` result means the sending IP is not authorized by your domain's SPF record. Common causes:
 
-    - **Missing Lettr include**: On a root sending domain, your SPF record must contain `include:_spf.sparkpostmail.com`. Without it, Lettr's sending IPs are not authorized and the domain won't verify. Subdomains are covered by the CNAME record instead.
+    - **Missing Lettr include**: On a root sending domain, your SPF record must contain `include:_spf.eu.sparkpostmail.com` (EU) or `include:_spf.sparkpostmail.com` (US). Without it, Lettr's sending IPs are not authorized and the domain won't verify. Subdomains are covered by the CNAME record instead.
     - **Too many DNS lookups**: SPF allows a maximum of 10 DNS lookups. If your record exceeds this limit, SPF evaluation stops and may return `permerror`.
     - **Incorrect Return-Path domain**: SPF is evaluated against the Return-Path (envelope sender) domain, not the From header domain.
   </Accordion>

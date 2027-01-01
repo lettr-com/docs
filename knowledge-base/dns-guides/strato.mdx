@@ -3,9 +3,13 @@ title: "Strato DNS Setup"
 description: "Configure Strato DNS for Lettr: add CNAME, DKIM, DMARC, and MX records to set up sending, inbound, tracking, and storage domains."
 ---
 
+import DataRegionNote from "/snippets/data-region-note.mdx";
+
 This guide walks you through adding the required DNS records for Lettr using Strato's DNS management. Strato is a German web hosting and domain provider that offers DNS hosting for domains managed through its [Strato Control Panel](https://www.strato.de/apps/CustomerService).
 
 You will configure a **sending domain** (CNAME, DKIM TXT, and DMARC TXT records) and, optionally, an **inbound domain** (MX records), **tracking domain** (two CNAME records), and **storage domain** (CNAME and two TXT records).
+
+<DataRegionNote />
 
 ---
 
@@ -23,8 +27,9 @@ To create a sending domain in Lettr:
 <Tip>
   Use a subdomain (e.g. `mailing.company.com`) instead of the root domain (`company.com`). A subdomain provides proper
   reputation segmentation and is required if you also plan to receive emails with Lettr. If you do use the root domain,
-  Lettr asks for an SPF TXT record (`v=spf1 include:_spf.sparkpostmail.com ~all`, or your existing SPF record with
-  `include:_spf.sparkpostmail.com` added) instead of the CNAME record below.
+  Lettr asks for an SPF TXT record instead of the CNAME record below: `v=spf1 include:_spf.eu.sparkpostmail.com ~all`
+  (EU) or `v=spf1 include:_spf.sparkpostmail.com ~all` (US). If the domain already has an SPF record, add that
+  `include:` to it.
 </Tip>
 
 Click your new domain in the Sending Domains list.
@@ -56,7 +61,7 @@ Log in to the [Strato Control Panel](https://www.strato.de/apps/CustomerService)
 
 ### Add CNAME Record
 
-The CNAME record points your sending domain to `sparkpostmail.com` for bounce handling. Lettr requires it to verify a subdomain. Once it is verified, you can optionally switch on **Use this sending domain as bounce domain** in the domain's **Bounce Domain** card, so bounces use your own domain as the Return-Path.
+The CNAME record points your sending domain to `eu.sparkpostmail.com` (EU) or `sparkpostmail.com` (US) for bounce handling. Lettr requires it to verify a subdomain. Once it is verified, you can optionally switch on **Use this sending domain as bounce domain** in the domain's **Bounce Domain** card, so bounces use your own domain as the Return-Path.
 
 Copy the CNAME values from Lettr to Strato:
 
@@ -142,13 +147,13 @@ Strato uses a dedicated MX configuration dialog. In the DNS tab, click **verwalt
 Add the MX records for your inbound subdomain:
 
 1. In the MX configuration dialog, enable **Eigener Mailserver** (Own mail server).
-2. Enter `rx1.sparkpostmail.com.` (with trailing dot) as the mail server hostname.
+2. Enter `rx1.eu.sparkpostmail.com.` (EU) or `rx1.sparkpostmail.com.` (US), with trailing dot as the mail server hostname.
 3. Set **Priorität** (Priority) to `10`.
-4. Click **+ Weiteren Record erstellen** (Create another record) and repeat for `rx2.sparkpostmail.com.` and `rx3.sparkpostmail.com.`, each with priority `10`.
+4. Click **+ Weiteren Record erstellen** (Create another record) and repeat for the second and third MX records (EU: `rx2.eu.sparkpostmail.com.` and `rx3.eu.sparkpostmail.com.`; US: `rx2.sparkpostmail.com.` and `rx3.sparkpostmail.com.`), each with priority `10`.
 5. Click **Einstellungen übernehmen** (Apply settings).
 
 <Info>
-  Strato requires a trailing dot on MX record hostnames (e.g. `rx1.sparkpostmail.com.`). Without it, the record may
+  Strato requires a trailing dot on MX record hostnames (e.g. `rx1.eu.sparkpostmail.com.` for EU or `rx1.sparkpostmail.com.` for US). Without it, the record may
   not resolve correctly.
 </Info>
 
@@ -377,7 +382,7 @@ After adding all three records, go back to Lettr and click **Verify DNS Records*
     configuration dialog (click **verwalten** next to MX records in the DNS tab) and enable **Eigener Mailserver**
     (Own mail server). Without this step, Strato will not allow custom MX entries.
 
-    Also ensure that mail server hostnames include a trailing dot (e.g. `rx1.sparkpostmail.com.`).
+    Also ensure that mail server hostnames include a trailing dot (e.g. `rx1.eu.sparkpostmail.com.` for EU or `rx1.sparkpostmail.com.` for US).
   </Accordion>
   <Accordion title="DKIM Value Truncated">
     The DKIM TXT value is a long string. After saving the record, re-open the DNS editor and confirm the full value is
